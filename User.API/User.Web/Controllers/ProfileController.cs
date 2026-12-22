@@ -17,9 +17,14 @@ public class ProfileController(IProfileService ProfileService, IConfiguration Co
     [HttpPost("add")]
     public async Task<IActionResult> AddProfile([FromBody] AddProfileDto addProfileDto)
     {
+        if (string.IsNullOrWhiteSpace(addProfileDto.FirstName) ||
+            addProfileDto.FirstName.Length > 80 || addProfileDto.LastName.Length > 80) return BadRequest();
+        if ((await ProfileService.GetProfilesByUserId(RequesterUserId)).Any()) return Conflict();
         try
         {
             var profile = addProfileDto.ToProfileModel();
+            profile.FirstName = profile.FirstName.Trim();
+            profile.LastName = profile.LastName.Trim();
             // A profile is always bound to the authenticated user
             profile.UserId = RequesterUserId;
             var profileId = await ProfileService.AddProfile(profile);
@@ -40,10 +45,10 @@ public class ProfileController(IProfileService ProfileService, IConfiguration Co
             if (current == null || current.Id == null) return NotFound();
             if (!RequesterIsAdmin && current.UserId != RequesterUserId) return Forbid();
 
-            current.FirstName = updatedProfile.FirstName;
-            current.LastName = updatedProfile.LastName;
-            // update age, gender, about are removed per user request, but backend keeps them as is if needed, or we just don't set them
-            // leaving them as they are or setting to defaults is fine, we'll just not update them if we want to remove them.
+            if (string.IsNullOrWhiteSpace(updatedProfile.FirstName) ||
+                updatedProfile.FirstName.Length > 80 || updatedProfile.LastName.Length > 80) return BadRequest();
+            current.FirstName = updatedProfile.FirstName.Trim();
+            current.LastName = updatedProfile.LastName.Trim();
 
             await ProfileService.UpdateProfile(current);
             return Ok();
@@ -55,6 +60,7 @@ public class ProfileController(IProfileService ProfileService, IConfiguration Co
     }
 
     [HttpDelete("delete/{profileId}")]
+    [Authorize(Roles = Users.Domain.Constants.Roles.Administrator)]
     public async Task<IActionResult> DeleteProfile(int profileId)
     {
         try
@@ -78,6 +84,8 @@ public class ProfileController(IProfileService ProfileService, IConfiguration Co
         try
         {
             var profile = await ProfileService.GetProfileById(profileId);
+            if (profile.Id == null) return NotFound();
+            if (!RequesterIsAdmin && profile.UserId != RequesterUserId) return Forbid();
             return Ok(profile);
         }
         catch (Exception ex)
@@ -89,6 +97,7 @@ public class ProfileController(IProfileService ProfileService, IConfiguration Co
     [HttpGet("user/{userId}")]
     public async Task<IActionResult> GetProfilesByUserId(int userId)
     {
+        if (!RequesterIsAdmin && userId != RequesterUserId) return Forbid();
         try
         {
             var profiles = await ProfileService.GetProfilesByUserId(userId);
@@ -111,8 +120,8 @@ public class ProfileController(IProfileService ProfileService, IConfiguration Co
         try
         {
             var expectedKey = Configuration["Internal:ApiKey"];
-            if (!string.IsNullOrEmpty(expectedKey)
-                && Request.Headers["X-Internal-Api-Key"].FirstOrDefault() != expectedKey)
+            if (string.IsNullOrEmpty(expectedKey)
+                || Request.Headers["X-Internal-Api-Key"].FirstOrDefault() != expectedKey)
             {
                 return Unauthorized();
             }

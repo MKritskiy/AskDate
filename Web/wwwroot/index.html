@@ -4,108 +4,153 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AskDate</title>
-    <meta name="theme-color" content="#1b222d">
+    <meta name="theme-color" content="#10161f">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
 <nav class="navbar">
+    <div class="nav-brand"><img src="favicon.svg" width="32" height="32" alt="">AskDate</div>
     <div class="flex-row">
-        <div class="nav-brand" style="margin-right:16px;">AskDate</div>
-        <button class="btn btn-outline btn-small hide-mobile" data-i18n="nav.createGroup" onclick="openModal('createGroupModal')">Создать группу</button>
-        <button class="btn btn-outline btn-small hide-mobile" data-i18n="nav.joinGroup" onclick="openModal('joinGroupModal')">Присоединиться</button>
-    </div>
-    <div id="navMenu" class="hidden flex-row">
-        <span id="realtimeStatus" class="realtime-status offline" title=""></span>
-        <span id="headerUserName" class="text-small" style="margin: 0 12px; color: var(--text-primary); font-weight: bold;"></span>
-        <button type="button" class="btn btn-outline btn-small icon-only" id="notifyToggleBtn" onclick="toggleNotifications()" title="" data-title-i18n="nav.notifications" data-aria-i18n="nav.notifications">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        </button>
-        <button class="btn btn-outline btn-small hide-mobile hidden" id="adminBtn" data-i18n="nav.admin" onclick="openAdminModal()">Админ</button>
-        <button class="btn btn-outline btn-small hide-mobile" data-i18n="nav.profile" onclick="openProfileModal()">Профиль</button>
-        <button class="btn btn-small hide-mobile" data-i18n="nav.logout" onclick="logoutUser()">Выйти</button>
-        <button class="btn btn-small" id="langSwitchBtn" onclick="toggleLanguage()" style="margin-left:8px; padding:0 8px; min-width:40px;">EN</button>
-        <div class="hamburger-menu show-mobile">
-            <button class="btn btn-outline btn-small" data-i18n="nav.menu" onclick="toggleMobileMenu()">Меню</button>
-            <div id="mobileMenuDropdown" class="dropdown-menu hidden">
-                <a href="#" data-i18n="nav.createGroup" onclick="openModal('createGroupModal'); toggleMobileMenu();">Создать группу</a>
-                <a href="#" data-i18n="nav.joinGroup" onclick="openModal('joinGroupModal'); toggleMobileMenu();">Присоединиться</a>
-                <a href="#" id="adminMenuLink" class="hidden" data-i18n="nav.admin" onclick="openAdminModal(); toggleMobileMenu();">Админ</a>
-                <a href="#" id="notifyMenuLink" data-i18n="nav.notifications" onclick="toggleNotifications(); toggleMobileMenu();">Уведомления</a>
-                <a href="#" data-i18n="nav.profile" onclick="openProfileModal(); toggleMobileMenu();">Профиль</a>
-                <a href="#" data-i18n="nav.logout" onclick="logoutUser(); toggleMobileMenu();">Выйти</a>
+        <button type="button" class="btn btn-small btn-quiet" id="langSwitchBtn" onclick="toggleLanguage()">EN</button>
+        <div id="navMenu" class="hidden flex-row">
+            <button type="button" id="notifyToggleBtn" onclick="toggleNotifications()" data-icon="bell" data-aria-i18n="nav.notifications"></button>
+            <button type="button" id="adminBtn" class="hide-mobile hidden" onclick="openAdminModal()" data-icon="shield" data-aria-i18n="nav.admin"></button>
+            <div class="hamburger-menu">
+                <button id="accountBtn" class="btn btn-small btn-quiet" data-aria-i18n="nav.menu" aria-controls="mobileMenuDropdown" aria-expanded="false" onclick="toggleMobileMenu()">
+                    <span id="headerAvatar"></span><span id="realtimeStatus" class="realtime-status offline"></span>
+                    <span id="headerUserName" class="hide-mobile"></span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="mobileMenuDropdown" class="dropdown-menu hidden">
+                    <span id="accountEmail" class="text-small"></span>
+                    <button data-i18n="nav.profile" onclick="openProfileModal()"></button>
+                    <button id="adminMenuLink" class="hidden" data-i18n="nav.admin" onclick="openAdminModal()"></button>
+                    <button data-i18n="nav.logout" onclick="logoutUser()"></button>
+                </div>
             </div>
         </div>
     </div>
 </nav>
 
-<div class="container">
-
-    <!-- Login View -->
-    <section id="loginView" class="auth-container">
-        <div class="card">
-            <h2 data-i18n="login.title">Вход</h2>
-            <input type="email" id="loginEmail" data-i18n-placeholder="login.email" placeholder="Email" autocomplete="username" onkeydown="if (event.key === 'Enter') loginUser()">
-            <input type="password" id="loginPassword" data-i18n-placeholder="login.password" placeholder="Пароль" autocomplete="current-password" onkeydown="if (event.key === 'Enter') loginUser()">
-            <button class="btn w-full mb-var" data-i18n="login.submit" onclick="loginUser()">Войти</button>
-            <p class="text-small"><span data-i18n="login.noAccount">Нет аккаунта?</span> <a href="#" data-i18n="login.toRegister" onclick="showView('registerView')">Регистрация</a></p>
+<main class="container">
+    <div id="authView" class="auth-container">
+        <div class="auth-card">
+            <p id="inviteNotice" class="invite-notice hidden" data-i18n="auth.invite"></p>
+            <form id="loginView" onsubmit="loginUser(); return false">
+                <h2 data-i18n="login.title"></h2>
+                <label class="field-label" for="loginEmail" data-i18n="login.email"></label>
+                <input id="loginEmail" type="email" placeholder="name@example.com" autocomplete="username" required maxlength="254">
+                <div class="login-password-label">
+                    <label class="field-label" for="loginPassword" data-i18n="login.password"></label>
+                    <button class="btn-link" type="button" data-i18n="auth.forgot" onclick="appAlert(getT('auth.help'))"></button>
+                </div>
+                <div class="password-field">
+                    <input type="password" id="loginPassword" autocomplete="current-password" required maxlength="256">
+                    <button type="button" class="password-toggle" aria-pressed="false" onclick="togglePassword(this)" data-icon="eye" data-aria-i18n="auth.show"></button>
+                </div>
+                <p class="form-error" role="alert"></p>
+                <button class="btn w-full" type="submit" data-i18n="login.submit"></button>
+                <p class="auth-switch"><span data-i18n="login.noAccount"></span> <button class="btn-link" type="button" data-i18n="login.toRegister" onclick="showView('registerView')"></button></p>
+            </form>
+            <form id="registerView" class="hidden" onsubmit="registerUser(); return false">
+                <h2 data-i18n="reg.title"></h2>
+                <div class="name-fields">
+                    <div>
+                        <label class="field-label" for="regFirstName" data-i18n="reg.firstName"></label>
+                        <input id="regFirstName" autocomplete="given-name" required maxlength="80">
+                    </div>
+                    <div>
+                        <label class="field-label" for="regLastName" data-i18n="reg.lastName"></label>
+                        <input id="regLastName" autocomplete="family-name" maxlength="80">
+                    </div>
+                </div>
+                <label class="field-label" for="regEmail" data-i18n="reg.email"></label>
+                <input id="regEmail" type="email" placeholder="name@example.com" autocomplete="username" required maxlength="254">
+                <label class="field-label" for="regPassword" data-i18n="reg.password"></label>
+                <div class="password-field">
+                    <input type="password" id="regPassword" autocomplete="new-password" required maxlength="256" minlength="8">
+                    <button type="button" class="password-toggle" aria-pressed="false" onclick="togglePassword(this)" data-icon="eye" data-aria-i18n="auth.show"></button>
+                </div>
+                <p class="form-hint" data-i18n="auth.min"></p>
+                <label class="field-label" for="regConfirmPassword" data-i18n="reg.confirmPassword"></label>
+                <div class="password-field">
+                    <input type="password" id="regConfirmPassword" autocomplete="new-password" required maxlength="256" minlength="8">
+                    <button type="button" class="password-toggle" aria-pressed="false" onclick="togglePassword(this)" data-icon="eye" data-aria-i18n="auth.show"></button>
+                </div>
+                <p class="form-error" role="alert"></p>
+                <button class="btn w-full" type="submit" data-i18n="reg.submit"></button>
+                <p class="auth-switch"><span data-i18n="reg.hasAccount"></span> <button class="btn-link" type="button" data-i18n="reg.toLogin" onclick="showView('loginView')"></button></p>
+            </form>
+            <form id="finishView" class="hidden" onsubmit="finishProfile(); return false">
+                <h2 data-i18n="auth.finish"></h2>
+                <label class="field-label" for="finishName" data-i18n="reg.firstName"></label>
+                <input id="finishName" required maxlength="80" autocomplete="given-name">
+                <p class="form-error" role="alert"></p>
+                <button class="btn w-full" type="submit" data-i18n="modal.profSave"></button>
+                <button class="btn btn-quiet w-full" type="button" onclick="logoutUser()" data-i18n="nav.logout"></button>
+            </form>
         </div>
-    </section>
-
-    <!-- Register View -->
-    <section id="registerView" class="auth-container hidden">
-        <div class="card">
-            <h2 data-i18n="reg.title">Регистрация</h2>
-            <input type="email" id="regEmail" data-i18n-placeholder="reg.email" placeholder="Email" autocomplete="username">
-            <input type="password" id="regPassword" data-i18n-placeholder="reg.password" placeholder="Пароль" autocomplete="new-password">
-            <input type="password" id="regConfirmPassword" data-i18n-placeholder="reg.confirmPassword" placeholder="Повторите пароль" autocomplete="new-password">
-            <input type="text" id="regFirstName" data-i18n-placeholder="reg.firstName" placeholder="Имя" autocomplete="given-name">
-            <input type="text" id="regLastName" data-i18n-placeholder="reg.lastName" placeholder="Фамилия" autocomplete="family-name" onkeydown="if (event.key === 'Enter') registerUser()">
-            <button class="btn w-full mb-var" data-i18n="reg.submit" onclick="registerUser()">Зарегистрироваться</button>
-            <p class="text-small"><span data-i18n="reg.hasAccount">Уже есть аккаунт?</span> <a href="#" data-i18n="reg.toLogin" onclick="showView('loginView')">Войти</a></p>
-        </div>
-    </section>
+    </div>
 
     <!-- Main App Section -->
     <section id="mainView" class="hidden">
-        <div class="layout-grid">
+        <div id="groupsEmpty" class="empty-state hidden">
+            <h2 data-i18n="empty.title"></h2>
+            <p data-i18n="empty.noGroups"></p>
+            <div class="flex-row">
+                <button class="btn" data-i18n="nav.createGroup" onclick="openModal('createGroupModal')"></button>
+                <button class="btn btn-outline" data-i18n="nav.joinGroup" onclick="openModal('joinGroupModal')"></button>
+            </div>
+        </div>
+        <div class="layout-grid" id="workspace">
             <aside class="sidebar">
-                <div class="card">
-                    <h3 data-i18n="sidebar.title">Мои группы</h3>
-                    <ul id="groupsList" class="list"></ul>
-                    <div id="groupsEmpty" class="empty-state hidden">
-                        <p class="text-small" data-i18n="empty.noGroups">Пока нет групп. Создайте первую или присоединитесь по приглашению.</p>
-                        <div class="flex-row">
-                            <button class="btn btn-small" data-i18n="nav.createGroup" onclick="openModal('createGroupModal')">Создать группу</button>
-                            <button class="btn btn-outline btn-small" data-i18n="nav.joinGroup" onclick="openModal('joinGroupModal')">Присоединиться</button>
-                        </div>
+                <button class="btn btn-quiet btn-small" id="groupSwitcher" onclick="toggleGroups()" aria-expanded="false" aria-controls="groupsList groupExtras">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg><span data-i18n="nav.workspace"></span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="side-title">
+                    <h3 data-i18n="sidebar.title"></h3>
+                    <button type="button" onclick="openModal('joinGroupModal')" data-icon="link" data-aria-i18n="nav.joinGroup"></button>
+                    <button type="button" onclick="openModal('createGroupModal')" data-icon="plus" data-aria-i18n="nav.createGroup"></button>
+                </div>
+                <ul id="groupsList" class="list"></ul>
+                <div id="groupExtras" class="hidden">
+                    <div id="commonSlots" class="hidden">
+                        <h3 data-i18n="group.slots"></h3>
+                        <div id="slotList"></div>
+                    </div>
+                    <div class="group-tools" role="group" data-aria-i18n="group.tools">
+                        <button type="button" onclick="openStatsModal()" data-icon="chart" data-aria-i18n="toolbar.stats"></button>
+                        <button type="button" onclick="exportIcal()" data-icon="download" data-aria-i18n="toolbar.export"></button>
+                        <button type="button" onclick="openAgentModal()" data-icon="plug" data-aria-i18n="agent.title"></button>
                     </div>
                 </div>
             </aside>
 
             <section class="content">
-                <div class="card hidden" id="groupDetails">
+                <div id="loadError" class="hidden empty-state">
+                    <p data-i18n="js.networkError"></p>
+                    <button class="btn btn-outline" onclick="checkAuth()" data-i18n="common.retry"></button>
+                </div>
+                <div class="hidden" id="groupDetails">
                     <div class="group-header">
-                        <div class="group-heading" role="button" tabindex="0" onclick="openGroupSettings()" onkeydown="if (event.key === 'Enter') openGroupSettings()">
-                            <h2 id="groupTitle" style="margin-bottom:4px;">Group Title</h2>
-                            <span id="groupParticipantCount" class="text-small" style="color: var(--accent);">0</span> <span id="groupParticipantCountLabel" class="text-small" data-i18n="js.participants" style="color: var(--accent);">участников</span>
+                        <button class="group-heading" onclick="openGroupSettings()" data-title-i18n="group.settings">
+                            <span id="groupTitle"></span>
+                            <span class="group-members"><span id="groupAvatars"></span><span id="groupParticipantCount"></span></span>
+                        </button>
+                        <div class="group-actions">
+                            <button type="button" onclick="openGroupSettings()" data-icon="settings" data-aria-i18n="group.settings"></button>
+                            <button type="button" onclick="showInviteQr()" data-icon="personPlus" data-aria-i18n="group.invite"></button>
+                            <button type="button" class="primary-action" onclick="createNoteForDate(todayStr())" data-icon="calendarPlus" data-aria-i18n="day.createEvent"></button>
                         </div>
-                        <button type="button" class="btn btn-outline btn-small" data-i18n="group.settings" onclick="openGroupSettings()">Настройки</button>
                     </div>
 
-                    <p class="text-small mb-var mt-var" style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-                        <span data-i18n="group.invite">Приглашение:</span> <strong id="groupInviteLink"></strong>
-                        <button class="btn btn-outline btn-small" data-i18n="group.copyLink" onclick="copyInviteLink()">Копировать ссылку</button>
-                        <button class="btn btn-outline btn-small" data-i18n="group.qr" onclick="showInviteQr()">QR-код</button>
-                    </p>
-
                     <div class="toolbar-row">
-                        <div class="flex-row" style="gap:0;">
+                        <div class="flex-row">
                             <button id="tabCalendar" class="btn btn-outline btn-small tab-btn tab-active" onclick="switchTab('calendar')" data-i18n="nav.calendar">Календарь</button>
                             <button id="tabUpcoming" class="btn btn-outline btn-small tab-btn" onclick="switchTab('upcoming')" data-i18n="nav.upcoming">Предстоящие</button>
                         </div>
@@ -126,10 +171,6 @@
                             </button>
                         </div>
 
-                        <div class="flex-row">
-                            <button class="btn btn-outline btn-small" data-i18n="toolbar.stats" onclick="openStatsModal()">Статистика</button>
-                            <button class="btn btn-outline btn-small" data-i18n="toolbar.export" onclick="exportIcal()">Экспорт iCal</button>
-                        </div>
                     </div>
 
                     <div id="calendarTab" class="calendar-layout mt-var">
@@ -146,7 +187,7 @@
                                     <span class="time-select" role="group" aria-label="до" data-aria-i18n="range.to"><select class="time-hour" id="brushEndHour" aria-label="час" data-aria-i18n="time.hour" onchange="onRangeTimeChange('brush')"></select><span aria-hidden="true">:</span><select class="time-minute" id="brushEndMinute" aria-label="минуты" data-aria-i18n="time.minute" onchange="onRangeTimeChange('brush')"></select></span>
                                 </span>
                             </span>
-                            <button type="button" id="toolDoneBtn" class="btn btn-small hidden" onclick="setTool('view')" data-i18n="tool.done">Готово</button>
+                            <button type="button" id="toolDoneBtn" class="hidden" data-icon="check" onclick="setTool('view')" data-aria-i18n="tool.done"></button>
                         </div>
 
                         <div id="calendarWrapper">
@@ -175,34 +216,26 @@
                         <div id="upcomingEventsList"></div>
                     </div>
 
-                    <!-- Панель дня: доступность (уровень дня) сверху, ниже — выбранное событие -->
-                    <div id="dayPanel" class="hidden" role="dialog" aria-labelledby="dayTitle">
+                    <div id="dayPanel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
                         <div class="day-panel-inner">
-                            <button type="button" class="close-btn" onclick="closeDayPanel()" data-aria-i18n="common.close">
-                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                            </button>
-                            <div class="day-panel-sidebar">
+                            <header class="day-header">
                                 <div class="day-nav-row">
-                                    <button type="button" id="dayNavPrev" class="btn btn-outline btn-small icon-only" onclick="navigateDay(-1)" data-aria-i18n="day.prev">
-                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-                                    </button>
-                                    <h3 id="dayTitle" style="margin:0; text-align:center; flex:1;">Date</h3>
-                                    <button type="button" id="dayNavNext" class="btn btn-outline btn-small icon-only" onclick="navigateDay(1)" data-aria-i18n="day.next">
-                                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-                                    </button>
+                                    <button type="button" id="dayNavPrev" data-icon="previous" onclick="navigateDay(-1)" data-aria-i18n="day.prev"></button>
+                                    <h3 id="dayTitle"></h3>
+                                    <button type="button" id="dayNavNext" data-icon="next" onclick="navigateDay(1)" data-aria-i18n="day.next"></button>
                                 </div>
-                                <ul id="dayEventsList" class="list day-events-list"></ul>
                                 <div class="day-panel-actions">
-                                    <button id="dayAddNoteBtn" class="btn btn-outline btn-small" onclick="createNoteForDate(window._currentDayDateStr)"></button>
-                                    <button id="dayCopyBtn" class="btn btn-outline btn-small" data-i18n="day.copy" onclick="copyDaySummary()">Копировать день</button>
+                                    <button type="button" id="dayCopyBtn" data-icon="clipboard" data-aria-i18n="day.copy" onclick="copyDaySummary()"></button>
+                                    <button type="button" id="dayAddNoteBtn" data-icon="calendarPlus" data-aria-i18n="day.createEvent" onclick="createNoteForDate(window._currentDayDateStr)"></button>
+                                    <button type="button" class="close-btn" data-icon="close" onclick="closeDayPanel()" data-aria-i18n="common.close"></button>
                                 </div>
-                            </div>
+                            </header>
                             <div class="day-panel-detail" id="dayViewDetails">
                                 <!-- My marks for this day and everyone's availability. The form is static: it holds
                                      what a new mark covers (the whole day or an interval); the buttons apply it. -->
                                 <div id="dayAvailability" class="day-availability">
                                     <div class="avail-form">
-                                        <span class="avail-label" data-i18n="day.myAvailability">Я</span>
+                                        <span class="avail-label" data-i18n="day.myAvailability"></span>
                                     <label class="range-toggle"><input type="checkbox" id="panelAllDay" onchange="onRangeAllDayChange('panel')"><span data-i18n="range.allDay">весь день</span></label>
                                     <span class="range-times">
                                         <span class="time-select" role="group" aria-label="с" data-aria-i18n="range.from"><select class="time-hour" id="panelStartHour" aria-label="час" data-aria-i18n="time.hour" onchange="onRangeTimeChange('panel')"></select><span aria-hidden="true">:</span><select class="time-minute" id="panelStartMinute" aria-label="минуты" data-aria-i18n="time.minute" onchange="onRangeTimeChange('panel')"></select></span>
@@ -219,39 +252,52 @@
                                             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                                             <span data-i18n="day.busy">Занят</span>
                                         </button>
-                                        <span id="panelEditing" class="hidden"><span class="text-small" data-i18n="day.editingMark">Изменение отметки</span><button type="button" class="btn-link muted" onclick="cancelMarkEdit()" data-i18n="js.cancel">Отмена</button></span>
+                                        <span id="panelEditing" class="hidden"><span class="text-small" data-i18n="day.editingMark">Изменение отметки</span><button type="button" onclick="cancelMarkEdit()" data-icon="close" data-aria-i18n="js.cancel"></button></span>
                                     </div>
                                     <div id="dayMyMarks" class="my-marks"></div>
                                     <div id="dayGroupAvail" class="day-group-avail"></div>
                                 </div>
 
-                                <div id="dayEmpty" class="day-empty hidden">
-                                    <p class="text-small" data-i18n="day.noEvents">В этот день нет событий</p>
-                                    <button class="btn btn-small" onclick="createNoteForDate(window._currentDayDateStr)" data-i18n="day.createEvent">+ Создать событие</button>
-                                </div>
+                                <p id="dayEmpty" class="hidden text-small" data-i18n="day.noEvents"></p>
+                                <ul id="dayEventsList" class="list day-events-list"></ul>
 
                                 <div id="dayEventSection" class="hidden">
-                                    <div id="dayActions" class="mb-var"></div>
-
-                                    <div class="mb-var">
-                                        <h4 style="margin: 0 0 8px 0;" data-i18n="day.participants">Участники</h4>
-                                        <ul id="dayParticipantsList" class="list" style="margin-bottom: 16px;"></ul>
-                                    </div>
-
-                                    <div id="recurrenceIndicator" class="hidden mb-var" style="align-items:center; gap:6px; padding:8px; background:var(--bg-elevated); border-radius:var(--radius); font-size:12px;">
-                                        <span style="color:var(--accent); font-size:14px;">&#x21bb;</span>
-                                        <span id="recurrenceIndicatorText" style="color:var(--text-secondary);"></span>
-                                        <div id="recurrenceActions" style="margin-left:auto; display:flex; gap:4px;"></div>
-                                    </div>
-
-                                    <div class="mb-var">
-                                        <div class="flex-row" style="margin-top: 16px; margin-bottom: 8px; justify-content: space-between; align-items: center;">
-                                            <h4 style="margin: 0;" data-i18n="day.comments">Комментарии</h4>
+                                    <div id="dayActions"></div>
+                                    <div id="eventTransfer" role="group" data-aria-i18n="calendar.add">
+                                        <div class="transfer-row">
+                                            <div id="durationRow" class="flex-row">
+                                                <label class="field-label" for="eventDuration" data-i18n="calendar.duration"></label>
+                                                <select id="eventDuration">
+                                                    <option value="15">15</option><option value="30">30</option>
+                                                    <option value="45">45</option><option value="60" selected>60</option>
+                                                    <option value="90">90</option><option value="120">120</option>
+                                                </select>
+                                            </div>
+                                            <div class="transfer-actions">
+                                                <button type="button" id="googleAdd" class="hidden" data-icon="google" data-aria-i18n="calendar.googleAdd" onclick="addToGoogle()"></button>
+                                                <a target="_blank" rel="noopener noreferrer" id="googleLink" data-icon="google" data-aria-i18n="calendar.google"></a>
+                                                <button type="button" id="downloadEvent" data-icon="download" data-aria-i18n="calendar.ics" onclick="downloadEvent()"></button>
+                                            </div>
                                         </div>
+                                        <p id="transferInfo" class="text-small"></p>
+                                        <p id="transferStatus" role="status" class="text-small"></p>
+                                    </div>
+                                    <div id="recurrenceIndicator" class="hidden">
+                                        <span id="recurrenceIndicatorText"></span>
+                                        <div id="recurrenceActions"></div>
+                                    </div>
+                                    <div class="section-heading">
+                                        <h4 data-i18n="day.participants"></h4>
+                                        <button type="button" id="attendEvent" data-icon="personPlus" data-aria-i18n="js.markConvenient" onclick="toggleSelectedNote()"></button>
+                                    </div>
+                                    <ul id="dayParticipantsList" class="list"></ul>
+
+                                    <div class="event-comments">
+                                        <h4 data-i18n="day.comments"></h4>
                                         <div id="dayCommentsList" style="max-height:200px; overflow-y:auto;"></div>
                                         <div id="newCommentContainer" class="flex-row mt-var">
                                             <input type="text" id="newCommentText" data-i18n-placeholder="day.addComment" placeholder="Добавить комментарий..." style="margin:0;" onkeydown="if (event.key === 'Enter') addCommentToCurrentDay()">
-                                            <button class="btn btn-small" data-i18n="day.send" onclick="addCommentToCurrentDay()">Отправить</button>
+                                            <button type="button" onclick="addCommentToCurrentDay()" data-icon="send" data-aria-i18n="day.send"></button>
                                         </div>
                                     </div>
                                 </div>
@@ -263,45 +309,49 @@
         </div>
     </section>
 
-</div>
+</main>
 
 <!-- Modals -->
+<div id="dayOverlay" class="overlay hidden" onclick="closeDayPanel()"></div>
 <div id="appOverlay" class="overlay hidden" onclick="closeAllModals()"></div>
 
 <div id="createGroupModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="createGroupTitle">
-    <button type="button" class="close-btn" onclick="closeAllModals()" data-aria-i18n="common.close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
     <h3 id="createGroupTitle" data-i18n="modal.createTitle">Создать группу</h3>
-    <input type="text" id="newGroupName" data-i18n-placeholder="modal.createName" placeholder="Имя группы" onkeydown="if (event.key === 'Enter') createGroup()">
-    <button class="btn w-full" data-i18n="modal.createBtn" onclick="createGroup()">Создать</button>
+    <div class="inline-form">
+        <input type="text" id="newGroupName" data-aria-i18n="modal.createName" data-i18n-placeholder="modal.createName" onkeydown="if (event.key === 'Enter') createGroup()">
+        <button type="button" id="submitGroup" class="primary-action" data-icon="check" data-aria-i18n="nav.createGroup" onclick="createGroup()"></button>
+    </div>
 </div>
 
 <div id="joinGroupModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="joinGroupTitle">
-    <button type="button" class="close-btn" onclick="closeAllModals()" data-aria-i18n="common.close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
     <h3 id="joinGroupTitle" data-i18n="modal.joinTitle">Присоединиться</h3>
-    <input type="text" id="inviteLinkInput" data-i18n-placeholder="modal.joinLink" placeholder="Ссылка или код" onkeydown="if (event.key === 'Enter') joinGroupFromModal()">
-    <button class="btn w-full" data-i18n="modal.joinBtn" onclick="joinGroupFromModal()">Вступить</button>
+    <div class="inline-form">
+        <input type="text" id="inviteLinkInput" data-aria-i18n="modal.joinLink" data-i18n-placeholder="modal.joinLink" onkeydown="if (event.key === 'Enter') joinGroupFromModal()">
+        <button type="button" class="primary-action" data-icon="check" data-aria-i18n="modal.joinBtn" onclick="joinGroupFromModal()"></button>
+    </div>
 </div>
 
 <div id="groupEditModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="groupEditTitle">
-    <button type="button" class="close-btn" onclick="closeAllModals()" data-aria-i18n="common.close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-    <h3 id="groupEditTitle" style="margin-bottom: 16px;" data-i18n="modal.editTitle">Настройки группы</h3>
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
+    <h3 id="groupEditTitle" data-i18n="modal.editTitle"></h3>
     <div class="flex-row mb-var">
-        <input type="text" id="editGroupNameInput" aria-label="Имя группы" oninput="document.getElementById('saveGroupNameBtn').style.display='block'" onkeydown="if (event.key === 'Enter') saveGroupName()" style="margin:0; flex:1;">
-        <button class="btn btn-small" id="saveGroupNameBtn" data-i18n="modal.editSave" onclick="saveGroupName()" style="display:none;">Сохранить</button>
+        <input type="text" id="editGroupNameInput" data-aria-i18n="modal.createName" oninput="document.getElementById('saveGroupNameBtn').classList.remove('hidden')" onkeydown="if (event.key === 'Enter') saveGroupName()" style="margin:0; flex:1;">
+        <button type="button" id="saveGroupNameBtn" class="hidden" onclick="saveGroupName()" data-icon="check" data-aria-i18n="modal.editSave"></button>
+        <button type="button" id="deleteGroupBtn" class="hidden" data-icon="trash" data-aria-i18n="modal.editDelete" onclick="deleteCurrentGroup()"></button>
     </div>
     <h4 class="mb-var" data-i18n="modal.editParticipants">Участники</h4>
     <ul id="modalGroupParticipantsList" class="list mb-var participants-list"></ul>
 
-    <div class="settings-section">
-        <h4 class="mb-var" data-i18n="settings.myMarks">Мои отметки доступности</h4>
-        <button class="btn btn-outline btn-small w-full" onclick="clearAllMyMarks()" data-i18n="settings.clearMarks">Очистить мои отметки</button>
+    <div class="section-heading settings-section">
+        <h4 data-i18n="settings.myMarks"></h4>
+        <button type="button" data-icon="erase" data-aria-i18n="settings.clearMarks" onclick="clearAllMyMarks()"></button>
     </div>
-
-    <button class="btn w-full hidden" id="deleteGroupBtn" style="background-color: #CF6679; color: #fff;" data-i18n="modal.editDelete" onclick="deleteCurrentGroup()">Удалить группу</button>
 </div>
 
 <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
-    <button type="button" class="close-btn" onclick="closeAllModals()" data-aria-i18n="common.close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
     <h3 id="profileTitle" style="margin-bottom: 16px;" data-i18n="modal.profTitle">Настройки профиля</h3>
 
     <div class="profile-login">
@@ -312,93 +362,187 @@
         <span id="profRoleBadge" class="role-badge role-admin hidden" data-i18n="role.admin">Администратор</span>
     </div>
 
-    <label class="field-label" for="profFirstName" data-i18n="modal.profFirst">Имя</label>
-    <input type="text" id="profFirstName" autocomplete="given-name">
-    <label class="field-label" for="profLastName" data-i18n="modal.profLast">Фамилия</label>
-    <input type="text" id="profLastName" autocomplete="family-name">
-    <label class="field-label" for="profNewPassword" data-i18n="modal.profPassTitle">Обновить пароль</label>
-    <input type="password" id="profNewPassword" data-i18n-placeholder="modal.profPass" placeholder="Новый пароль (оставьте пустым для сохранения текущего)" autocomplete="new-password" onkeydown="if (event.key === 'Enter') saveProfile()">
-    <button class="btn w-full" data-i18n="modal.profSave" onclick="saveProfile()">Сохранить</button>
+    <form id="profileForm" onsubmit="saveProfile(); return false">
+        <div class="name-fields">
+            <div>
+                <label class="field-label" for="profFirstName" data-i18n="modal.profFirst"></label>
+                <input id="profFirstName" autocomplete="given-name" required maxlength="80">
+            </div>
+            <div>
+                <label class="field-label" for="profLastName" data-i18n="modal.profLast"></label>
+                <input id="profLastName" autocomplete="family-name" maxlength="80">
+            </div>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <button type="submit" class="btn w-full" data-i18n="modal.profSave"></button>
+    </form>
+    <details class="settings-section" id="passwordSection">
+        <summary data-i18n="modal.profPassTitle"></summary>
+        <form id="passwordForm" onsubmit="changePassword(); return false">
+            <label class="field-label" for="profCurrentPassword" data-i18n="auth.current"></label>
+            <div class="password-field">
+                <input type="password" id="profCurrentPassword" autocomplete="current-password" required maxlength="256">
+                <button type="button" class="password-toggle" aria-pressed="false" onclick="togglePassword(this)" data-icon="eye" data-aria-i18n="auth.show"></button>
+            </div>
+            <label class="field-label" for="profNewPassword" data-i18n="modal.profPass"></label>
+            <div class="password-field">
+                <input type="password" id="profNewPassword" autocomplete="new-password" required maxlength="256" minlength="8">
+                <button type="button" class="password-toggle" aria-pressed="false" onclick="togglePassword(this)" data-icon="eye" data-aria-i18n="auth.show"></button>
+            </div>
+            <p class="form-hint" data-i18n="auth.min"></p>
+            <label class="field-label" for="profConfirmPassword" data-i18n="reg.confirmPassword"></label>
+            <div class="password-field">
+                <input type="password" id="profConfirmPassword" autocomplete="new-password" required maxlength="256" minlength="8">
+                <button type="button" class="password-toggle" aria-pressed="false" onclick="togglePassword(this)" data-icon="eye" data-aria-i18n="auth.show"></button>
+            </div>
+            <p class="form-error" role="alert"></p>
+            <button type="submit" class="btn w-full" data-i18n="modal.profPassTitle"></button>
+        </form>
+    </details>
+    <div id="calendarAccount" class="section-heading settings-section">
+        <h4 data-i18n="calendar.account"></h4>
+        <button type="button" class="hidden" id="disconnectCalendar" data-icon="unlink" data-aria-i18n="calendar.disconnect" onclick="disconnectCalendar()"></button>
+    </div>
+</div>
+
+<div id="agentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="agentTitle">
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
+    <h3 id="agentTitle" data-i18n="agent.title"></h3>
+    <p id="agentScope"></p>
+    <label class="field-label" for="agentUrl" data-i18n="agent.url"></label>
+    <div class="copy-field">
+        <input id="agentUrl" readonly onclick="this.select()">
+        <button type="button" data-icon="copy" data-aria-i18n="agent.copyUrl" onclick="copyAgentValue('agentUrl')"></button>
+    </div>
+    <form id="agentForm" onsubmit="issueAgentKey(); return false">
+        <div class="name-fields">
+            <div>
+                <label class="field-label" for="agentName" data-i18n="agent.name"></label>
+                <input id="agentName" required maxlength="60" data-i18n-placeholder="agent.placeholder" autocomplete="off">
+            </div>
+            <div>
+                <label class="field-label" for="agentDays" data-i18n="agent.expiry"></label>
+                <select id="agentDays">
+                    <option value="7" data-i18n="agent.week"></option>
+                    <option value="30" selected data-i18n="agent.month"></option>
+                    <option value="90" data-i18n="agent.quarter"></option>
+                </select>
+            </div>
+        </div>
+        <button class="btn w-full" type="submit" data-i18n="agent.create"></button>
+    </form>
+    <div id="agentSecret" class="hidden">
+        <label for="agentToken" class="field-label" data-i18n="agent.save"></label>
+        <div class="copy-field">
+            <input id="agentToken" autocomplete="off" readonly onclick="this.select()">
+            <button type="button" data-icon="copy" data-aria-i18n="agent.copy" onclick="copyAgentValue('agentToken')"></button>
+            <button type="button" data-icon="check" data-aria-i18n="agent.saved" onclick="hideAgentKey()"></button>
+        </div>
+    </div>
+    <p class="text-small mt-var" data-i18n="agent.guide"></p>
+    <ul class="list" id="agentKeys"></ul>
 </div>
 
 <div id="adminModal" class="modal hidden modal-wide" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-    <button type="button" class="close-btn" onclick="closeAllModals()" data-aria-i18n="common.close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
     <h3 id="adminTitle" style="margin-bottom: 16px;" data-i18n="modal.adminTitle">Админ-панель</h3>
+    <div class="admin-filter">
+        <input id="adminSearch" type="search" data-i18n-placeholder="admin.search" data-aria-i18n="admin.search" oninput="renderAdminUsers()">
+        <select id="adminRole" data-aria-i18n="admin.filter" onchange="renderAdminUsers()">
+            <option value="" data-i18n="admin.all"></option>
+            <option value="Administrator" data-i18n="role.admin"></option>
+            <option value="User" data-i18n="role.user"></option>
+        </select>
+    </div>
+    <span id="adminCount" class="text-small" role="status"></span>
     <div id="adminUsersList" class="admin-list"></div>
 </div>
 
 <div id="statsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
-    <button type="button" class="close-btn" onclick="closeAllModals()" data-aria-i18n="common.close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
     <h3 id="statsTitle" style="margin-bottom: 16px;" data-i18n="modal.statsTitle">Статистика группы</h3>
     <div id="statsContent" class="stats-list"></div>
 </div>
 
 <div id="qrModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
-    <button type="button" class="close-btn" onclick="closeAllModals()" data-aria-i18n="common.close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
     <h3 id="qrTitle" data-i18n="modal.qrTitle">QR-код приглашения</h3>
-    <p class="text-small mb-var" id="qrInviteCode" style="word-break:break-all;"></p>
-    <div id="qrContainer" style="display:flex; justify-content:center; padding:8px; background:#E0FBFC; border-radius:8px;"></div>
-    <button class="btn w-full" style="margin-top:16px;" data-i18n="group.copyLink" onclick="copyInviteLink()">Копировать ссылку</button>
+    <div class="copy-field">
+        <input id="groupInviteLink" readonly data-aria-i18n="modal.joinLink" onclick="this.select()">
+        <button type="button" data-icon="copy" data-aria-i18n="group.copyLink" onclick="copyInviteLink()"></button>
+    </div>
+    <h4 data-i18n="group.qr" id="qrLabel"></h4>
+    <div id="qrContainer"></div>
 </div>
 
 <div id="recurrenceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="recurrenceTitle">
-    <button type="button" class="close-btn" onclick="closeAllModals()" data-aria-i18n="common.close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-    <h3 id="recurrenceTitle" style="margin-bottom: 16px;" data-i18n="modal.recurrenceTitle">Новое событие</h3>
-
-    <label class="field-label" for="recNoteTitle" data-i18n="rec.noteTitle">Название (необязательно)</label>
-    <input type="text" id="recNoteTitle" data-i18n-placeholder="rec.noteTitlePlaceholder" placeholder="Название события" style="margin-bottom:12px;">
-
-    <span class="field-label" data-i18n="rec.time">Время (необязательно)</span>
-    <span class="time-select time-select-optional" id="recNoteTimeSelect" style="margin-bottom:12px;">
-        <select class="time-hour" id="recNoteTimeHour" data-optional="true" aria-label="час" data-aria-i18n="time.hour" onchange="onEventTimeChange()"></select><span aria-hidden="true">:</span><select class="time-minute" id="recNoteTimeMinute" aria-label="минуты" data-aria-i18n="time.minute"></select>
-    </span>
-
-    <label class="field-label" for="recType" data-i18n="rec.type">Тип повторения</label>
-    <select id="recType" onchange="onRecurrenceTypeChange()">
-        <option value="none" data-i18n="rec.none">Без повторения</option>
-        <option value="daily" data-i18n="rec.daily">Ежедневно</option>
-        <option value="weekly" data-i18n="rec.weekly">Еженедельно</option>
-        <option value="monthly" data-i18n="rec.monthly">Ежемесячно</option>
-    </select>
-
-    <div id="recIntervalGroup" class="hidden">
-        <label class="field-label" for="recInterval" data-i18n="rec.interval">Интервал (каждые N)</label>
-        <input type="number" id="recInterval" min="1" value="1" style="width:80px;">
-    </div>
-
-    <div id="recDaysGroup" class="hidden">
-        <span class="field-label" data-i18n="rec.daysOfWeek">Дни недели</span>
-        <div class="rec-days-row">
-            <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay1" value="1"> <span data-i18n="rec.dayMon">Пн</span></label>
-            <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay2" value="2"> <span data-i18n="rec.dayTue">Вт</span></label>
-            <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay3" value="3"> <span data-i18n="rec.dayWed">Ср</span></label>
-            <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay4" value="4"> <span data-i18n="rec.dayThu">Чт</span></label>
-            <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay5" value="5"> <span data-i18n="rec.dayFri">Пт</span></label>
-            <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay6" value="6"> <span data-i18n="rec.daySat">Сб</span></label>
-            <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay7" value="7"> <span data-i18n="rec.daySun">Вс</span></label>
+    <button type="button" class="close-btn" onclick="closeAllModals()" data-icon="close" data-aria-i18n="common.close"></button>
+    <form novalidate onsubmit="event.preventDefault(); applyRecurrenceAndCreate()">
+        <div class="section-heading event-form-heading">
+            <h3 id="recurrenceTitle" data-i18n="modal.recurrenceTitle"></h3>
+            <button type="submit" id="submitEvent" class="primary-action" data-icon="check" data-aria-i18n="day.createEvent"></button>
         </div>
-    </div>
+        <label class="field-label" for="recNoteTitle" data-i18n="rec.noteTitle">Название (необязательно)</label>
+        <input type="text" id="recNoteTitle" data-i18n-placeholder="rec.noteTitlePlaceholder" placeholder="Название события" style="margin-bottom:12px;">
 
-    <div id="recEndGroup" class="hidden">
-        <label class="field-label" for="recEndType" data-i18n="rec.endType">Окончание</label>
-        <select id="recEndType" onchange="onRecurrenceEndTypeChange()">
-            <option value="never" data-i18n="rec.endNever">Без окончания</option>
-            <option value="date" data-i18n="rec.endDate">По дате</option>
-            <option value="count" data-i18n="rec.endCount">По количеству</option>
+        <div class="event-date-fields">
+            <div>
+                <label class="field-label" for="recDate" data-i18n="rec.date"></label>
+                <input type="date" id="recDate" required onchange="onEventDateChange()">
+            </div>
+            <div>
+                <span class="field-label" data-i18n="rec.time"></span>
+                <span class="time-select time-select-optional" id="recNoteTimeSelect">
+                    <select class="time-hour" id="recNoteTimeHour" data-optional="true" data-aria-i18n="time.hour" onchange="onEventTimeChange()"></select><span aria-hidden="true">:</span><select class="time-minute" id="recNoteTimeMinute" data-aria-i18n="time.minute"></select>
+                </span>
+            </div>
+        </div>
+
+        <label class="field-label" for="recType" data-i18n="rec.type">Тип повторения</label>
+        <select id="recType" onchange="onRecurrenceTypeChange()">
+            <option value="none" data-i18n="rec.none">Без повторения</option>
+            <option value="daily" data-i18n="rec.daily">Ежедневно</option>
+            <option value="weekly" data-i18n="rec.weekly">Еженедельно</option>
+            <option value="monthly" data-i18n="rec.monthly">Ежемесячно</option>
         </select>
 
-        <div id="recEndDateGroup" class="hidden" style="margin-top:8px;">
-            <label class="field-label" for="recEndDate" data-i18n="rec.endDateLabel">Дата окончания</label>
-            <input type="date" id="recEndDate">
+        <div id="recIntervalGroup" class="hidden">
+            <label class="field-label" for="recInterval" data-i18n="rec.interval">Интервал (каждые N)</label>
+            <input type="number" id="recInterval" min="1" value="1" style="width:80px;">
         </div>
 
-        <div id="recEndCountGroup" class="hidden" style="margin-top:8px;">
-            <label class="field-label" for="recEndCount" data-i18n="rec.endCountLabel">Количество повторений</label>
-            <input type="number" id="recEndCount" min="1" value="4" style="width:80px;">
+        <div id="recDaysGroup" class="hidden">
+            <span class="field-label" data-i18n="rec.daysOfWeek">Дни недели</span>
+            <div class="rec-days-row">
+                <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay1" value="1"> <span data-i18n="rec.dayMon">Пн</span></label>
+                <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay2" value="2"> <span data-i18n="rec.dayTue">Вт</span></label>
+                <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay3" value="3"> <span data-i18n="rec.dayWed">Ср</span></label>
+                <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay4" value="4"> <span data-i18n="rec.dayThu">Чт</span></label>
+                <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay5" value="5"> <span data-i18n="rec.dayFri">Пт</span></label>
+                <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay6" value="6"> <span data-i18n="rec.daySat">Сб</span></label>
+                <label class="rec-day-label"><input type="checkbox" class="rec-day-cb" id="recDay7" value="7"> <span data-i18n="rec.daySun">Вс</span></label>
+            </div>
         </div>
-    </div>
 
-    <button class="btn w-full" style="margin-top:16px;" data-i18n="rec.apply" onclick="applyRecurrenceAndCreate()">Создать</button>
+        <div id="recEndGroup" class="hidden">
+            <label class="field-label" for="recEndType" data-i18n="rec.endType">Окончание</label>
+            <select id="recEndType" onchange="onRecurrenceEndTypeChange()">
+                <option value="never" data-i18n="rec.endNever">Без окончания</option>
+                <option value="date" data-i18n="rec.endDate">По дате</option>
+                <option value="count" data-i18n="rec.endCount">По количеству</option>
+            </select>
+
+            <div id="recEndDateGroup" class="hidden" style="margin-top:8px;">
+                <label class="field-label" for="recEndDate" data-i18n="rec.endDateLabel">Дата окончания</label>
+                <input type="date" id="recEndDate">
+            </div>
+
+            <div id="recEndCountGroup" class="hidden" style="margin-top:8px;">
+                <label class="field-label" for="recEndCount" data-i18n="rec.endCountLabel">Количество повторений</label>
+                <input type="number" id="recEndCount" min="1" value="4" style="width:80px;">
+            </div>
+        </div>
+    </form>
 </div>
 
 <div id="customDialogOverlay" class="overlay app-dialog-overlay hidden">
@@ -413,6 +557,9 @@
 
 <div id="toastHost" class="toast-host" role="status" aria-live="polite"></div>
 
+<div id="actionHint" role="tooltip" hidden></div>
+<script src="icons.js"></script>
+<script src="calendar-export.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

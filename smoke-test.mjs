@@ -1,10 +1,11 @@
 // AskDate API smoke test — run against a local `docker compose up` stack:
 //   node smoke-test.mjs
 // Creates its own test accounts and groups; existing data is left untouched.
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 
-const BASE = 'http://localhost:80/api';
-const HUB = 'http://localhost:80/hub';
+const origin = process.env.ASKDATE_URL || 'http://localhost:80';
+const BASE = origin + '/api';
+const HUB = origin + '/hub';
 let failures = 0;
 
 function check(name, cond, extra = '') {
@@ -58,6 +59,77 @@ async function addProfile(token, userId, first, last) {
     return typeof r.json === 'number' ? r.json : Number(r.json);
 }
 
+// The stateless SDK may respond with application/json or a single response in an SSE stream.
+async function mcp(token, method, params = {}, originHeader) {
+    const headers = {
+        Authorization: 'Bearer ' + token, 'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-11-25'
+    };
+    if (originHeader) headers.Origin = originHeader;
+    const message = { jsonrpc: '2.0', method, params };
+    if (!method.startsWith('notifications/')) message.id = 1;
+    const res = await fetch(origin + '/mcp', { method: 'POST', headers, body: JSON.stringify(message) });
+    if (!res.ok || res.status === 202) return { status: res.status };
+    const body = await res.text();
+    const data = body.split(/\r?\n/).find(line => line.startsWith('data:') && line.includes('"jsonrpc"'));
+    const rpc = JSON.parse(data ? data.slice(5) : body);
+    if (rpc.error) throw new Error(JSON.stringify(rpc.error));
+    return { status: res.status, ...rpc.result };
+}
+
+async function testAgent(groupId, owner, other) {
+    const path = '/groups/' + groupId + '/agent-keys';
+    const issue = () => api(path, { ...owner, method: 'POST', body: { name: 'Test agent', days: 7 } });
+    const key = (await issue()).json.token;
+    const info = (await api(path, owner)).json;
+    check('MCP key is displayed only on issue', info.length === 1 && !info[0].token && !info[0].tokenHash);
+    check('MCP key cannot authorize REST', (await api('/groups', { token: key })).status === 401);
+    check('MCP grants are private', (await api(path, other)).json.length === 0);
+    check('MCP rejects foreign origin', (await mcp(key, 'ping', {}, 'https://other.invalid')).status === 403);
+    const init = await mcp(key, 'initialize', {
+        protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'AskDate-test', version: '1' }
+    });
+    check('MCP initialize', init.protocolVersion === '2025-11-25' && !!init.capabilities.tools);
+    check('MCP initialized', (await mcp(key, 'notifications/initialized')).status === 202);
+    const list = (await mcp(key, 'tools/list')).tools;
+    check('MCP exposes only personal availability', list.length === 3 && list.every(t =>
+        !t.inputSchema.properties.groupId && !t.inputSchema.properties.profileId));
+    const call = (name, args) => mcp(key, 'tools/call', { name, arguments: args });
+    const dates = [D1, D2];
+    await api('/groups/' + groupId + '/availability', { ...other, method: 'PUT', body: { dates, type: 2 } });
+    await call('set_availability', { dates, type: 'free' });
+    const range = { dates, type: 'busy', startTime: '08:05', endTime: '10:30' };
+    const changed = await call('set_availability', range);
+    check('MCP overlaps match UI normalization', JSON.parse(changed.content[0].text).marks.length === 6);
+    check('MCP rejects invalid dates', (await call('set_availability', { dates: ['2031-02-29'], type: 'free' })).isError);
+    check('MCP rejects incomplete times', (await call('set_availability', { ...range, endTime: null })).isError);
+    await call('erase_availability', range);
+    const read = await call('get_availability', { dates });
+    const own = JSON.parse(read.content[0].text).marks;
+    check('MCP returns just the owner marks', own.length === 4 && own.every(m => m.type === 'free'));
+    const all = (await api('/groups/' + groupId + '/availability', owner)).json;
+    check('Other member stays busy', all.filter(m => m.profileId === other.profileId && m.type === 2).length === 2);
+    await api(path + '/' + info[0].id, { ...owner, method: 'DELETE' });
+    check('MCP revocation effective immediately', (await mcp(key, 'ping')).status === 401);
+    const second = (await issue()).json.token;
+    const concurrentDate = ['2032-04-20'];
+    const setRange = (token, type, startTime, endTime) => mcp(token, 'tools/call', {
+        name: 'set_availability', arguments: { dates: concurrentDate, type, startTime, endTime }
+    });
+    const results = await Promise.all([
+        setRange(second, 'busy', '08:00', '12:00'),
+        api('/groups/' + groupId + '/availability', {
+            ...owner, method: 'PUT', body: { dates: concurrentDate, type: 1, startTime: '17:00', endTime: '22:00' }
+        })
+    ]);
+    const concurrent = await mcp(second, 'tools/call', { name: 'get_availability', arguments: { dates: concurrentDate } });
+    const marks = JSON.parse(concurrent.content[0].text).marks;
+    check('Concurrent MCP and browser changes survive on the same day', results.every(r => r.status === 200 && !r.isError)
+        && marks.length === 2 && marks[0].type === 'busy' && marks[1].type === 'free');
+    await api('/groups/' + groupId + '/participants/' + owner.profileId, { ...owner, method: 'DELETE' });
+    check('MCP grant removed on leaving group', (await mcp(second, 'ping')).status === 401);
+}
+
 async function run() {
     // 1. Admin account. On a fresh database the first user is promoted automatically;
     //    on an existing one the test grants the role the same way ADMIN_EMAIL would.
@@ -65,7 +137,9 @@ async function run() {
     if (admin.userId === 1) {
         check('first registered user is Administrator', decodeJwt(admin.token).role === 'Administrator', decodeJwt(admin.token).role);
     } else {
-        execSync(`docker exec askdate-users.db-1 psql -U postgres -d UserDB -c "UPDATE \\"Users\\" SET \\"Role\\"='Administrator' WHERE \\"Email\\"='${adminEmail}';"`, { stdio: 'pipe' });
+        execFileSync('docker', ['exec', process.env.ASKDATE_USERS_DB || 'askdate-users.db-1',
+            'psql', '-U', 'postgres', '-d', 'UserDB', '-c',
+            `UPDATE "Users" SET "Role"='Administrator' WHERE "Email"='${adminEmail}';`]);
         admin = (await api('/User/login', { method: 'POST', body: { email: adminEmail, password } })).json;
         check('promoted user is Administrator after re-login', decodeJwt(admin.token).role === 'Administrator');
     }
@@ -314,6 +388,38 @@ async function run() {
     check('cannot change own role', r.status === 400, r.status);
     r = await api('/User/me', { token: adminToken });
     check('/User/me returns email and role', r.status === 200 && r.json?.email === adminEmail && r.json?.role === 'Administrator', JSON.stringify(r.json));
+
+    const signup = { firstName: 'Alex', email: 'atomic' + stamp + '@test.io', password, confirmPassword: password };
+    const session = (await api('/User/register', { method: 'POST', body: signup })).json;
+    check('registration creates a usable profile and session', !!decodeJwt(session.token).profileId);
+    check('case-insensitive duplicate rejected', (await api('/User/register', {
+        method: 'POST', body: { ...signup, email: signup.email.toUpperCase() }
+    })).status === 400);
+    check('admin cannot delete self', (await api('/User/delete/' + admin.userId, { ...ADM, method: 'DELETE' })).status === 403);
+    const current = { token: session.token };
+    const rolePath = '/User/' + session.userId + '/role';
+    await api(rolePath, { ...ADM, method: 'PUT', body: { role: 'Administrator' } });
+    check('granted role immediately visible', (await api('/User/me', current)).json.role === 'Administrator');
+    await api(rolePath, { ...ADM, method: 'PUT', body: { role: 'User' } });
+    check('demotion effective without re-login', (await api('/User/all', current)).status === 403);
+    const update = currentPassword => api('/User/update?userId=' + session.userId, {
+        ...current, method: 'PUT', body: { currentPassword, password: password + '2' }
+    });
+    check('current password is checked', (await update('incorrect')).status === 403);
+    check('password updated with current password', (await update(password)).status === 200);
+    const fresh = (await api('/User/login', { method: 'POST', body: { email: signup.email, password: password + '2' } })).json;
+    const body = { refreshToken: fresh.refreshToken };
+    await api('/User/logout', { token: fresh.token, method: 'POST', body });
+    check('sign out invalidates refresh', (await api('/User/refresh', { method: 'POST', body })).status === 401);
+
+    const eventsPath = '/groups/' + groupId + '/notes';
+    for (const isAllDay of [true, false]) {
+        const response = await api(eventsPath, { ...ADM, method: 'POST', body: { date: D2 + 'T00:00:00Z', isAllDay } });
+        check('explicit midnight vs all-day (' + isAllDay + ')', response.json.isAllDay === isAllDay);
+    }
+    const notes = (await api(eventsPath, U)).json;
+    check('upcoming list includes actual comment counts', notes.find(note => note.id === noteId).commentCount === 1);
+    await testAgent(groupId, U, ADM);
 
     // 12. Realtime hub is authenticated
     const negot = await fetch(`${HUB}/negotiate?negotiateVersion=1&access_token=${encodeURIComponent(userToken)}`, { method: 'POST' });

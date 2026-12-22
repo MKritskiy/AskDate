@@ -8,6 +8,8 @@ using System.Text;
 using Users.Infrastructure;
 using Users.Web.Configurations;
 using Web.Configurations;
+using System.Security.Claims;
+using Users.Application.Interfaces;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -37,6 +39,28 @@ var appLogger = new SerilogLoggerFactory(logger)
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        // Reflect promotions, demotions and account deletion on the next request.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var identity = (ClaimsIdentity)context.Principal!.Identity!;
+                if (!int.TryParse(identity.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id))
+                {
+                    context.Fail("Missing identity.");
+                    return;
+                }
+                var users = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+                var user = await users.GetByIdAsync(id);
+                if (user == null || !user.Verified)
+                {
+                    context.Fail("Account not available.");
+                    return;
+                }
+                foreach (var role in identity.FindAll(ClaimTypes.Role).ToList()) identity.RemoveClaim(role);
+                identity.AddClaim(new Claim(ClaimTypes.Role, user.Role));
+            }
+        };
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -54,7 +78,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Meetya API",
+        Title = "AskDate Users API",
         Version = "v1"
     });
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme

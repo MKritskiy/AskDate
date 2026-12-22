@@ -57,6 +57,7 @@ services:
     image: ${DOCKERHUB_USERNAME:-mkritskiy}/askdate-web:latest
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - Calendar__GoogleClientId=${GOOGLE_CALENDAR_CLIENT_ID:-}
       - ConnectionStrings__ConnectionString=Host=askdate.db;Port=5432;Database=AskDateDB;Username=postgres;Password=${DB_PASSWORD:-postgres}
       - Jwt__Key=${JWT_KEY:-DevFallbackJwtKey1234567890ABCDEF1234567890}
       - Jwt__Issuer=${JWT_ISSUER:-AskDateIssuer}

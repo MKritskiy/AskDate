@@ -7,6 +7,7 @@ namespace AskDate.Application.Interfaces;
 public interface IAvailabilityMarkRepository
 {
     Task<List<AvailabilityMark>> GetByGroupAsync(int groupId);
+    Task<List<AvailabilityMark>> GetOwnAsync(int groupId, int profileId, DateOnly[] dates);
 
     /// <summary>
     /// Rewrites the member's marks on the touched days as a whole: the marks listed in
@@ -33,6 +34,7 @@ public interface IAvailabilityService
 
     /// <remarks>Callers are responsible for checking group membership.</remarks>
     Task<List<AvailabilityMarkDto>> GetByGroupAsync(int groupId, int profileId);
+    Task<List<AvailabilityMarkDto>> GetOwnAsync(int groupId, int profileId, DateOnly[] dates);
 
     /// <summary>
     /// Adds a mark on every day, or wipes that mark from the days when <paramref name="erase"/>

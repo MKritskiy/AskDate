@@ -5,8 +5,7 @@ namespace AskDate.Web;
 
 /// <summary>
 /// Shared helpers for resolving the acting profile.
-/// The JWT carries a profileId claim (issued at login); tokens issued before
-/// that change are still accepted via the X-Profile-Id header fallback.
+/// Only the signed identity determines the acting profile.
 /// </summary>
 public static class PrincipalExtensions
 {
@@ -18,8 +17,7 @@ public static class PrincipalExtensions
         var claim = httpContext.User?.FindFirst("profileId")?.Value;
         if (int.TryParse(claim, out var id) && id > 0) return id;
 
-        var header = httpContext.Request.Headers["X-Profile-Id"].FirstOrDefault();
-        return int.TryParse(header, out var headerId) && headerId > 0 ? headerId : 0;
+        return 0;
     }
 
     public static int GetUserId(this ControllerBase controller)

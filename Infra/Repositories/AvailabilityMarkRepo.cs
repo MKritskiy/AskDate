@@ -8,6 +8,11 @@ namespace AskDate.Infra.Repositories;
 
 public class AvailabilityMarkRepo(ApplicationDbContext context) : IAvailabilityMarkRepository
 {
+    public Task<List<AvailabilityMark>> GetOwnAsync(int groupId, int profileId, DateOnly[] dates) =>
+        context.AvailabilityMarks.AsNoTracking()
+            .Where(m => m.GroupId == groupId && m.ProfileId == profileId && Enumerable.Contains(dates, m.Date))
+            .OrderBy(m => m.Date).ThenBy(m => m.StartTime).ToListAsync();
+
     public Task<List<AvailabilityMark>> GetByGroupAsync(int groupId) =>
         context.AvailabilityMarks
             .AsNoTracking()
@@ -31,6 +36,9 @@ public class AvailabilityMarkRepo(ApplicationDbContext context) : IAvailabilityM
         var idSet = (removeIds ?? Enumerable.Empty<int>()).Where(id => id > 0).ToHashSet();
         if (dateSet.Count == 0 && idSet.Count == 0) return new List<AvailabilityMark>();
 
+        // A browser and several agents can rewrite the same day concurrently.
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await LockMemberAsync(groupId, profileId);
         var own = context.AvailabilityMarks.Where(m => m.GroupId == groupId && m.ProfileId == profileId);
 
         // Only the member's own marks can be addressed by id (ids of other members are ignored);
@@ -38,7 +46,7 @@ public class AvailabilityMarkRepo(ApplicationDbContext context) : IAvailabilityM
         var listedIds = idSet.ToList();
         var idDates = listedIds.Count == 0
             ? new List<DateOnly>()
-            : await own.Where(m => listedIds.Contains(m.Id.Value)).Select(m => m.Date).ToListAsync();
+            : await own.Where(m => m.Id.HasValue && listedIds.Contains(m.Id.Value)).Select(m => m.Date).ToListAsync();
 
         var daySet = dateSet.Concat(idDates).ToHashSet();
         if (daySet.Count == 0) return new List<AvailabilityMark>(); // the ids belong to someone else: nothing to do
@@ -102,6 +110,7 @@ public class AvailabilityMarkRepo(ApplicationDbContext context) : IAvailabilityM
         if (removed.Count > 0) context.AvailabilityMarks.RemoveRange(removed);
         if (created.Count > 0) context.AvailabilityMarks.AddRange(created);
         if (removed.Count > 0 || created.Count > 0) await context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return kept.Concat(created)
             .OrderBy(m => m.Date)
@@ -111,6 +120,8 @@ public class AvailabilityMarkRepo(ApplicationDbContext context) : IAvailabilityM
 
     public async Task RemoveAllAsync(int groupId, int profileId)
     {
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await LockMemberAsync(groupId, profileId);
         var marks = await context.AvailabilityMarks
             .Where(m => m.GroupId == groupId && m.ProfileId == profileId)
             .ToListAsync();
@@ -118,6 +129,15 @@ public class AvailabilityMarkRepo(ApplicationDbContext context) : IAvailabilityM
 
         context.AvailabilityMarks.RemoveRange(marks);
         await context.SaveChangesAsync();
+        await transaction.CommitAsync();
+    }
+
+    private async Task LockMemberAsync(int groupId, int profileId)
+    {
+        var members = await context.Participants.FromSqlInterpolated(
+            $"SELECT * FROM \"Participants\" WHERE \"GroupId\" = {groupId} AND \"ProfileId\" = {profileId} FOR UPDATE")
+            .AsNoTracking().ToListAsync();
+        if (members.Count == 0) throw new UnauthorizedAccessException("Group membership required.");
     }
 
     private static AvailabilityDay.Span ToSpan(AvailabilityMark mark) => new(mark.Type, mark.StartTime, mark.EndTime);

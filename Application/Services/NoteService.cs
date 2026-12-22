@@ -6,6 +6,7 @@ namespace AskDate.Application.Services;
 
 public class NoteService(
     INoteRepository noteRepository,
+    ICommentRepository comments,
     INoteConfirmationRepository noteConfirmationRepository,
     IGroupRepository groupRepository,
     IProfileApiClient profileApiClient,
@@ -16,6 +17,7 @@ public class NoteService(
         var notes = await noteRepository.Get(n => n.GroupId == groupId);
         var allNoteIds = notes.Select(nx => (int?)nx.Id).ToList();
         var confirmations = await noteConfirmationRepository.Get(c => allNoteIds.Contains(c.NoteId));
+        var counts = await comments.CountByNoteAsync(groupId);
 
         var allProfileIds = notes.Select(n => n.CreatorProfileId)
             .Concat(confirmations.Select(c => c.ProfileId))
@@ -38,6 +40,7 @@ public class NoteService(
         foreach (var note in notes)
         {
             var dto = Map(note);
+            dto.CommentCount = counts.GetValueOrDefault(dto.Id);
             dto.CreatorName = names.GetValueOrDefault(note.CreatorProfileId, "Unknown");
             dto.ConfirmedProfileIds = confirmations.Where(c => c.NoteId == note.Id).Select(c => c.ProfileId).ToList();
             dto.ConfirmedProfileNames = dto.ConfirmedProfileIds.Select(id => names.GetValueOrDefault(id, "Unknown")).ToList();
@@ -62,6 +65,7 @@ public class NoteService(
                     {
                         Id = INoteService.EncodeVirtualId(note.Id ?? 0, vDate),
                         Date = vDate.Date + parentTime,
+                        IsAllDay = dto.IsAllDay,
                         Title = note.Title,
                         GroupId = note.GroupId,
                         CreatorProfileId = note.CreatorProfileId,
@@ -87,7 +91,8 @@ public class NoteService(
 
         var note = new Note
         {
-            Date = dto.Date,
+            Date = dto.IsAllDay == true ? dto.Date.Date : dto.Date,
+            IsAllDay = dto.IsAllDay ?? dto.Date.TimeOfDay == TimeSpan.Zero,
             Title = dto.Title,
             GroupId = groupId,
             CreatorProfileId = profileId,
@@ -119,6 +124,7 @@ public class NoteService(
                     return new Note
                     {
                         Date = utcDate.Date + note.Date.TimeOfDay,
+                        IsAllDay = note.IsAllDay,
                         Title = note.Title,
                         GroupId = note.GroupId,
                         CreatorProfileId = note.CreatorProfileId,
@@ -263,6 +269,7 @@ public class NoteService(
                 newChildren.Add(new Note
                 {
                     Date = utcDate.Date + parent.Date.TimeOfDay,
+                    IsAllDay = parent.IsAllDay,
                     Title = parent.Title,
                     GroupId = parent.GroupId,
                     CreatorProfileId = parent.CreatorProfileId,
@@ -376,6 +383,7 @@ public class NoteService(
         var child = new Note
         {
             Date = utcDate.Date + parent.Date.TimeOfDay,
+            IsAllDay = parent.IsAllDay,
             Title = parent.Title,
             GroupId = parent.GroupId,
             CreatorProfileId = parent.CreatorProfileId,
@@ -602,6 +610,7 @@ public class NoteService(
         {
             Id = note.Id ?? 0,
             Date = note.Date,
+            IsAllDay = note.IsAllDay ?? note.Date.TimeOfDay == TimeSpan.Zero,
             Title = note.Title,
             GroupId = note.GroupId,
             CreatorProfileId = note.CreatorProfileId,

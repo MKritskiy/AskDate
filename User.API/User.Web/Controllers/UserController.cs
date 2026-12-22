@@ -20,7 +20,7 @@ namespace Users.Web.Controllers
         private IActionResult InternalError(Exception ex)
         {
             Logger.LogError(ex, "Unhandled exception in UserController");
-            return InternalError(ex);
+            return Problem(statusCode: 500);
         }
 
         [HttpPost("register")]
@@ -29,8 +29,8 @@ namespace Users.Web.Controllers
         {
             try
             {
-                await UserService.Register(regDto);
-                return Ok();
+                var session = await UserService.Register(regDto);
+                return session == null ? Ok() : Ok(session);
             }
             catch (DuplicateEmailException)
             {
@@ -103,6 +103,13 @@ namespace Users.Web.Controllers
             }
         }
 
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] RefreshTokenDto dto)
+        {
+            await UserService.LogoutAsync(RequesterUserId, dto.RefreshToken);
+            return NoContent();
+        }
+
         /// <summary>Current authenticated user's identity (id, email, role).</summary>
         [HttpGet("me")]
         public IActionResult Me()
@@ -126,7 +133,7 @@ namespace Users.Web.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, ex.Message);
+                return InternalError(ex);
             }
         }
 
@@ -134,6 +141,7 @@ namespace Users.Web.Controllers
         [Authorize(Roles = Roles.Administrator)]
         public async Task<IActionResult> ResetPassword(int userId, [FromBody] ResetPasswordDto dto)
         {
+            if (userId == RequesterUserId) return Forbid();
             try
             {
                 var password = await UserService.ResetPasswordAsync(userId, dto.NewPassword);
@@ -173,9 +181,12 @@ namespace Users.Web.Controllers
         {
             try
             {
-                var result = await UserService.UpdateUser(
-                    userId, updateUserDto.PhoneNumber, updateUserDto.Password, RequesterUserId, RequesterIsAdmin);
+                var result = await UserService.UpdateUser(userId, updateUserDto, RequesterUserId);
                 return Ok(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
             }
             catch (AuthorizationException)
             {

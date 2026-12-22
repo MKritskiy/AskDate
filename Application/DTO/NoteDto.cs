@@ -4,6 +4,8 @@ public class NoteDto
 {
     public int Id { get; set; }
     public DateTime Date { get; set; }
+    public bool IsAllDay { get; set; }
+    public int CommentCount { get; set; }
     public string? Title { get; set; }
     public int GroupId { get; set; }
     public int CreatorProfileId { get; set; }
@@ -25,6 +27,7 @@ public class NoteDto
 public class NoteCreateDto
 {
     public DateTime Date { get; set; }
+    public bool? IsAllDay { get; set; }
     public string? Title { get; set; }
 
     // Recurrence settings (optional)

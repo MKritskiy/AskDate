@@ -6,5 +6,7 @@ namespace Users.Application.Interfaces
     public interface IUserRepository : IBaseRepository<User>
     {
         Task<User> GetUserByEmailAsync(string email);
+        Task LockRegistrationAsync();
+        Task<bool> HasUsersAsync();
     }
 }

@@ -3,6 +3,8 @@ using AskDate.Infra;
 using AskDate.Web;
 using AskDate.Web.Configurations;
 using AskDate.Web.Hubs;
+using AskDate.Web.Mcp;
+using ModelContextProtocol.AspNetCore;
 using AskDate.Web.Services;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -31,8 +33,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         // SignalR passes the JWT in the query string (browsers can't set headers on WebSocket)
         options.Events = new JwtBearerEvents
         {
+            OnTokenValidated = context =>
+            {
+                if (!int.TryParse(context.Principal?.FindFirst("profileId")?.Value, out var profileId) || profileId <= 0)
+                    context.Fail("A profile is required.");
+                return Task.CompletedTask;
+            },
             OnMessageReceived = context =>
             {
+                if (context.Request.Path.StartsWithSegments("/mcp"))
+                {
+                    context.NoResult();
+                    return Task.CompletedTask;
+                }
                 var accessToken = context.Request.Query["access_token"];
                 if (!string.IsNullOrEmpty(accessToken) && context.HttpContext.Request.Path.StartsWithSegments("/hub"))
                 {
@@ -55,6 +68,11 @@ builder.Services.AddControllers();
 var appLogger = new SerilogLoggerFactory(logger)
     .CreateLogger<Program>();
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+    .WithTools<AvailabilityTools>();
+
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IRealtimeNotifier, SignalRNotifier>();
 
@@ -68,7 +86,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Meetya API",
+        Title = "AskDate API",
         Version = "v1"
     });
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -127,10 +145,15 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/mcp"), branch =>
+    branch.UseMiddleware<AgentAuthentication>());
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<GroupHub>("/hub");
+app.MapMcp("/mcp");
+app.MapGet("/api/calendar/config", (IConfiguration configuration) =>
+    new { googleClientId = configuration["Calendar:GoogleClientId"] ?? "" });
 
 app.Run();

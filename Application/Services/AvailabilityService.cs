@@ -17,6 +17,13 @@ public class AvailabilityService(
     /// <summary>Upper bound for ids accepted in one remove/replace request.</summary>
     public const int MaxIdsPerRequest = 1000;
 
+    public async Task<List<AvailabilityMarkDto>> GetOwnAsync(int groupId, int profileId, DateOnly[] dates)
+    {
+        ValidateDates(dates);
+        var marks = await availabilityMarkRepository.GetOwnAsync(groupId, profileId, dates);
+        return marks.Select(Map).ToList();
+    }
+
     public async Task<List<AvailabilityMarkDto>> GetByGroupAsync(int groupId, int profileId)
     {
         var marks = await availabilityMarkRepository.GetByGroupAsync(groupId);

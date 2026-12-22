@@ -11,6 +11,8 @@ public enum RecurrenceType
 public class Note : BaseEntity
 {
     public DateTime Date { get; set; }
+    // Older rows used 00:00 for all-day events. Null keeps that convention for those rows.
+    public bool? IsAllDay { get; set; }
     public string? Title { get; set; }
     public int GroupId { get; set; }
 

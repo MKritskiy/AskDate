@@ -2,55 +2,120 @@ let currentLang = localStorage.getItem('askdate_lang') || 'ru';
 
 const translations = {
     'ru': {
+        'day.copyEvent': 'Скопировать событие',
+        'day.eventCopied': 'Событие скопировано',
+        'js.deleteComment': 'Удалить комментарий',
+        'agent.copyUrl': 'Скопировать адрес сервера',
+        'agent.saved': 'Ключ сохранён, скрыть',
+        'agent.placeholder': 'Помощник',
+        'group.tools': 'Инструменты группы',
+        'summary.own': 'Свободно {free} · Занято {busy}',
+        'calendar.account': 'Google Календарь',
+        'admin.loadError': 'Не удалось загрузить список пользователей',
+        'nav.workspace': 'Группы и инструменты',
+        'auth.forgot': 'Забыли пароль?',
+        'auth.help': 'Попросите администратора AskDate сбросить пароль для вашей почты. Получив временный пароль, смените его в профиле.',
+        'auth.min': 'От 8 до 256 символов',
+        'auth.invite': 'Вас пригласили в группу. Войдите или создайте аккаунт, чтобы присоединиться.',
+        'auth.current': 'Текущий пароль',
+        'auth.invalidCurrent': 'Проверьте текущий пароль.',
+        'auth.changed': 'Пароль изменён',
+        'auth.exists': 'Эта почта уже зарегистрирована. Войдите в аккаунт.',
+        'auth.show': 'Показать пароль',
+        'auth.hide': 'Скрыть пароль',
+        'auth.finish': 'Как вас показывать в группе?',
+        'common.retry': 'Повторить',
+        'group.slots': 'Подходит всем',
+        'group.count': 'Участники · {n}',
+        'group.leave': 'Покинуть группу',
+        'group.nameRequired': 'Введите название группы',
+        'empty.title': 'Группы',
+        'role.user': 'Пользователь',
+        'admin.search': 'Поиск по почте или ID',
+        'admin.filter': 'Фильтр по роли',
+        'admin.all': 'Все роли',
+        'admin.count': 'Показано {n} из {total}',
+        'admin.noAccess': 'Только для администраторов',
+        'admin.done': 'Изменения сохранены',
+        'agent.title': 'Агенты MCP',
+        'agent.scope': 'Агент сможет читать, ставить и снимать только ваши отметки в группе "{group}".',
+        'agent.url': 'Адрес MCP-сервера',
+        'agent.name': 'Имя агента',
+        'agent.expiry': 'Срок доступа',
+        'agent.week': '7 дней',
+        'agent.month': '30 дней',
+        'agent.quarter': '90 дней',
+        'agent.create': 'Создать ключ',
+        'agent.save': 'Сохраните ключ сейчас. Он виден только один раз.',
+        'agent.copy': 'Скопировать ключ',
+        'agent.guide': 'Выберите Streamable HTTP в настройках агента и укажите ключ в поле Bearer token.',
+        'agent.revoke': 'Отозвать ключ',
+        'agent.confirm': 'Отозвать доступ агента "{name}"?',
+        'agent.copied': 'Ключ скопирован',
+        'agent.until': 'до {date}',
+        'rec.date': 'Дата',
+        'rec.invalid': 'Проверьте дату и параметры повторения.',
+        'calendar.add': 'Добавить в календарь',
+        'calendar.duration': 'Длительность, мин',
+        'calendar.google': 'Открыть в Google Календаре',
+        'calendar.googleAdd': 'Добавить в Google Календарь',
+        'calendar.disconnect': 'Отключить Google Календарь',
+        'calendar.disconnected': 'Google Календарь отключён',
+        'calendar.ics': 'Скачать событие в формате .ics',
+        'calendar.success': 'Событие добавлено в Google Календарь',
+        'calendar.exists': 'Событие уже есть в календаре',
+        'calendar.failed': 'Не удалось добавить событие. Повторите попытку или откройте его в Google Календаре.',
+        'calendar.single': 'Только эта встреча',
+        'calendar.noTitle': 'Встреча',
         'nav.createGroup': 'Создать группу',
         'nav.joinGroup': 'Присоединиться',
         'nav.profile': 'Профиль',
         'nav.logout': 'Выйти',
-        'nav.menu': 'Меню',
-        'nav.admin': 'Админ',
+        'nav.menu': 'Меню аккаунта',
+        'nav.admin': 'Управление пользователями',
         'nav.notifications': 'Уведомления',
-        'realtime.online': 'Онлайн — изменения приходят мгновенно',
-        'realtime.offline': 'Нет соединения — включён резервный режим',
+        'realtime.online': 'Онлайн – изменения приходят мгновенно',
+        'realtime.offline': 'Нет соединения – включён резервный режим',
         'common.close': 'Закрыть',
         'error.prefix': 'Ошибка',
-        'login.title': 'Вход',
-        'login.email': 'Email',
+        'login.title': 'Вход в AskDate',
+        'login.email': 'Почта',
         'login.password': 'Пароль',
         'login.submit': 'Войти',
         'login.noAccount': 'Нет аккаунта?',
-        'login.toRegister': 'Регистрация',
+        'login.toRegister': 'Создать аккаунт',
         'reg.title': 'Регистрация',
-        'reg.email': 'Email',
+        'reg.email': 'Почта',
         'reg.password': 'Пароль',
         'reg.confirmPassword': 'Повторите пароль',
         'reg.firstName': 'Имя',
-        'reg.lastName': 'Фамилия',
-        'reg.submit': 'Зарегистрироваться',
+        'reg.lastName': 'Фамилия (необязательно)',
+        'reg.submit': 'Создать аккаунт',
         'reg.hasAccount': 'Уже есть аккаунт?',
         'reg.toLogin': 'Войти',
         'sidebar.title': 'Мои группы',
-        'group.invite': 'Приглашение:',
-        'group.copyLink': 'Копировать ссылку',
+        'group.invite': 'Пригласить в группу',
+        'group.copyLink': 'Скопировать приглашение',
         'group.qr': 'QR-код',
-        'group.settings': 'Настройки',
+        'group.settings': 'Настройки группы',
         'day.participants': 'Участники',
         'day.comments': 'Комментарии',
         'day.addComment': 'Добавить комментарий...',
-        'day.send': 'Отправить',
-        'day.copy': 'Копировать день',
+        'day.send': 'Отправить комментарий',
+        'day.copy': 'Скопировать сводку дня',
         'day.prev': 'Предыдущий день',
         'day.next': 'Следующий день',
         'day.noEvents': 'В этот день нет событий',
-        'day.createEvent': '+ Создать событие',
-        'day.myAvailability': 'Я',
+        'day.createEvent': 'Создать событие',
+        'day.myAvailability': 'Моё время',
         'day.free': 'Свободен',
         'day.busy': 'Занят',
         'day.nobodyMarked': 'В этот день ещё никто не оставлял отметок',
         'day.noMarks': 'нет отметок',
         'day.myMarksEmpty': 'На этот день отметок нет',
         'day.editingMark': 'Изменение отметки',
-        'day.editMark': 'изменить',
-        'day.removeMark': 'снять',
+        'day.editMark': 'Изменить отметку',
+        'day.removeMark': 'Снять отметку',
         'day.busyAllDay': 'Занят весь день',
         'day.freeAllDay': 'Свободен весь день',
         // how other members' days are described (neutral wording)
@@ -74,64 +139,63 @@ const translations = {
         'time.minute': 'минуты',
         'modal.createTitle': 'Создать группу',
         'modal.createName': 'Имя группы',
-        'modal.createBtn': 'Создать',
         'modal.joinTitle': 'Присоединиться',
         'modal.joinLink': 'Ссылка или код',
-        'modal.joinBtn': 'Вступить',
+        'modal.joinBtn': 'Вступить в группу',
         'modal.editTitle': 'Настройки группы',
-        'modal.editSave': 'Сохранить',
+        'modal.editSave': 'Сохранить название группы',
         'modal.editParticipants': 'Участники',
         'modal.editDelete': 'Удалить группу',
         'modal.profTitle': 'Настройки профиля',
         'modal.profLogin': 'Логин',
         'modal.profFirst': 'Имя',
-        'modal.profLast': 'Фамилия',
+        'modal.profLast': 'Фамилия (необязательно)',
         'modal.profPassTitle': 'Обновить пароль',
-        'modal.profPass': 'Новый пароль (оставьте пустым для сохранения текущего)',
+        'modal.profPass': 'Новый пароль',
         'modal.profSave': 'Сохранить',
         'role.admin': 'Администратор',
-        'modal.adminTitle': 'Админ-панель',
+        'modal.adminTitle': 'Пользователи',
         'modal.statsTitle': 'Статистика группы',
-        'modal.qrTitle': 'QR-код приглашения',
+        'modal.qrTitle': 'Пригласить в группу',
         'dialog.ok': 'ОК',
         'dialog.cancel': 'Отмена',
         'tool.label': 'Инструмент',
         'tool.view': 'Просмотр',
         'tool.free': 'Свободен',
         'tool.busy': 'Занят',
-        'tool.done': 'Готово',
+        'tool.done': 'Завершить разметку',
         'tool.viewTip': 'Клик по дню открывает его: доступность, события, комментарии (клавиша 1)',
-        'tool.freeTip': 'Кисть «Свободен»: клик или протяжка по дням ставит отметку, от своей отметки — снимает (клавиша 2)',
-        'tool.busyTip': 'Кисть «Занят»: клик или протяжка по дням ставит отметку, от своей отметки — снимает (клавиша 3)',
-        'hint.viewEmpty': 'Кликните по дню, чтобы отметить доступность или создать событие. Для быстрой разметки выберите кисть «Свободен» или «Занят».',
-        'hint.brushFree': 'Кисть «Свободен»: клик или протяжка ставит отметку, от своей отметки — снимает.',
-        'hint.brushBusy': 'Кисть «Занят»: клик или протяжка ставит отметку, от своей отметки — снимает.',
+        'tool.freeTip': 'Кисть «Свободен»: клик или протяжка по дням ставит отметку, от своей отметки – снимает (клавиша 2)',
+        'tool.busyTip': 'Кисть «Занят»: клик или протяжка по дням ставит отметку, от своей отметки – снимает (клавиша 3)',
+        'hint.viewEmpty': 'Выберите день для встречи или отметьте несколько дней инструментами "Свободен" и "Занят".',
+        'hint.brushFree': 'Выберите свободные дни. Повторное нажатие снимет отметку.',
+        'hint.brushBusy': 'Выберите занятые дни. Повторное нажатие снимет отметку.',
         'cal.today': 'Сегодня',
         'cal.prevHint': 'Предыдущий месяц',
         'cal.nextHint': 'Следующий месяц',
         'cal.more': 'Ещё {n}',
         'cal.participantsShort': 'уч.',
         'cal.eventsShort': 'соб.',
-        'legend.free': 'Мои свободные дни',
-        'legend.busy': 'Мои занятые дни',
+        'legend.free': 'Я свободен',
+        'legend.busy': 'Я занят',
         'legend.event': 'Дни с событиями',
         'legend.allFree': 'Все свободны',
         'legend.groupBar': 'Доступность группы',
-        'legend.groupBarTip': 'Полоса внизу дня — это сутки: зелёным — в это время свободны все, красным — кто-то занят, серым — не все отметили',
+        'legend.groupBarTip': 'Полоса внизу дня – это сутки: зелёным – в это время свободны все, красным – кто-то занят, серым – не все отметили',
         'legend.defaultFree': 'Неотмеченные дни считать свободными',
         'legend.defaultFreeTip': 'Включите, если вы свободны всегда, кроме отмеченных занятыми дней: тогда для группы неотмеченные дни будут считаться свободными',
-        'legend.defaultFreeShort': 'неотмеченные дни — свободны',
-        'summary.text': 'В этом месяце: свободных {free} · занятых {busy} · подходят всем {common}',
+        'legend.defaultFreeShort': 'неотмеченные дни – свободны',
+        'summary.text': 'Свободно {free} · Занято {busy} · Подходит всем {common}',
         'toolbar.stats': 'Статистика',
-        'toolbar.export': 'Экспорт iCal',
-        'empty.noGroups': 'Пока нет групп. Создайте первую или присоединитесь по приглашению.',
+        'toolbar.export': 'Скачать календарь группы (.ics)',
+        'empty.noGroups': 'Создайте общий календарь или присоединитесь к группе по приглашению.',
         'upcoming.search': 'Поиск по названию или создателю...',
         'admin.reset': 'Сбросить пароль',
-        'admin.delete': 'Удалить',
-        'admin.makeAdmin': 'Сделать админом',
-        'admin.removeAdmin': 'Снять админа',
-        'admin.verified': 'подтверждён',
-        'admin.notVerified': 'не подтверждён',
+        'admin.delete': 'Удалить пользователя',
+        'admin.makeAdmin': 'Назначить администратором',
+        'admin.removeAdmin': 'Снять права администратора',
+        'admin.verified': 'Активен',
+        'admin.notVerified': 'Неактивен',
         'admin.created': 'создан',
         'admin.empty': 'Нет пользователей',
         'admin.newPassword': 'Новый пароль для',
@@ -139,8 +203,6 @@ const translations = {
         'admin.confirmRole': 'Изменить роль пользователя',
         'admin.toAdmin': 'на администратора?',
         'admin.toUser': 'на обычного пользователя?',
-        'admin.selfRole': 'Нельзя менять свою роль',
-        'admin.selfDelete': 'Нельзя удалить свой аккаунт',
         'stats.total': 'Всего событий',
         'stats.upcoming': 'Предстоящих событий',
         'stats.participation': 'Моё участие',
@@ -150,7 +212,7 @@ const translations = {
         'stats.myMarks': 'Мои отметки',
         'stats.myMarksValue': '{free} свободных · {busy} занятых',
         'settings.myMarks': 'Мои отметки доступности',
-        'settings.clearMarks': 'Очистить мои отметки',
+        'settings.clearMarks': 'Снять все свои отметки в группе',
         'settings.clearMarksConfirm': 'Снять все ваши отметки в этой группе?',
         'settings.marksCleared': 'Ваши отметки сняты',
         'settings.noMarks': 'У вас пока нет отметок в этой группе',
@@ -167,7 +229,7 @@ const translations = {
         'js.creator': 'Создатель',
         'js.member': 'Участник',
         'js.you': 'вы',
-        'js.remove': 'Удалить',
+        'js.remove': 'Удалить участника из группы',
         'js.deleteConfirm': 'Вы уверены, что хотите удалить эту группу?',
         'js.groupDeleted': 'Группа «{name}» удалена',
         'js.enterLink': 'Введите код или ссылку-приглашение',
@@ -175,31 +237,31 @@ const translations = {
         'js.joined': 'Вы вступили в группу',
         'js.removeConfirm': 'Удалить этого участника?',
         'js.leaveConfirm': 'Покинуть группу «{name}»?',
-        'js.convenient': 'Отметить неудобным',
-        'js.markConvenient': '+ Отметить удобным',
+        'js.convenient': 'Отказаться от участия',
+        'js.markConvenient': 'Буду участвовать',
         'js.deleteNote': 'Удалить событие',
         'js.deleteNoteConfirm': 'Удалить событие?',
-        'js.virtualDelete': 'Это повторение серии. Отдельно его удалить нельзя — удалите серию.',
+        'js.virtualDelete': 'Это повторение серии. Отдельно его удалить нельзя – удалите серию.',
         'js.noParticipants': 'Пока никто не отметил',
         'js.edited': '(изменено)',
-        'js.edit': 'Изменить',
+        'js.edit': 'Изменить комментарий',
         'js.deleteCommentConfirm': 'Удалить комментарий?',
         'js.noComments': 'Комментариев пока нет',
         'js.cancel': 'Отмена',
-        'js.save': 'Сохранить',
-        'js.linkCopied': 'Ссылка скопирована!',
+        'js.save': 'Сохранить комментарий',
+        'js.linkCopied': 'Ссылка скопирована',
         'js.copiedDay': 'День скопирован в буфер обмена',
         'js.exportDone': 'Календарь экспортирован в iCal',
         'js.clipboardError': 'Не удалось скопировать в буфер обмена',
-        'js.fillReg': 'Заполните все поля регистрации',
+        'js.fillReg': 'Укажите имя, почту и пароль.',
         'js.passwordMismatch': 'Пароли не совпадают',
-        'js.regError': 'Ошибка регистрации: ',
+        'js.regError': 'Проверьте почту и пароль.',
         'js.fillLogin': 'Заполните поля входа',
         'js.loginError': 'Неверный email или пароль',
         'js.networkError': 'Не удалось связаться с сервером',
         'js.profNotFound': 'Профиль не найден',
-        'js.profReq': 'Имя и фамилия обязательны.',
-        'js.profUpdated': 'Профиль обновлен!',
+        'js.profReq': 'Укажите имя.',
+        'js.profUpdated': 'Профиль обновлён',
         'js.profFail': 'Ошибка сохранения профиля',
         'js.profLoadFail': 'Не удалось загрузить профиль',
         'js.deleteSeries': 'Удалить серию',
@@ -211,10 +273,10 @@ const translations = {
         'js.recurrenceInfo': 'Повторяющееся событие',
         'js.noEvents': 'Нет событий',
         'js.eventOf': 'из',
-        'js.editTitle': 'Изменить название',
-        'js.saveTitle': 'Сохранить',
+        'js.editTitle': 'Изменить название события',
+        'js.saveTitle': 'Сохранить название',
         'js.titlePlaceholder': 'Название события',
-        'js.addTitle': 'Нажмите, чтобы добавить название',
+        'js.addTitle': 'Без названия',
         'toast.freeDay': 'Свободен: {date}',
         'toast.busyDay': 'Занят: {date}',
         'toast.clearedDay': 'Отметка снята: {date}',
@@ -248,7 +310,6 @@ const translations = {
         'rec.endDateLabel': 'Дата окончания',
         'rec.endDateRequired': 'Укажите дату окончания',
         'rec.endCountLabel': 'Количество повторений',
-        'rec.apply': 'Создать',
         'modal.recurrenceTitle': 'Новое событие',
         'rec.noteTitle': 'Название (необязательно)',
         'rec.noteTitlePlaceholder': 'Название события',
@@ -262,11 +323,11 @@ const translations = {
         'js.recUntil': 'до',
         'js.recTimes': 'раз',
         'nav.calendar': 'Календарь',
-        'nav.upcoming': 'Предстоящие',
+        'nav.upcoming': 'Встречи',
         'upcoming.noEvents': 'Нет предстоящих событий',
         'upcoming.noMatch': 'Ничего не найдено',
-        'upcoming.participants': 'участников',
-        'upcoming.comments': 'комментариев',
+        'upcoming.participants': 'Участники',
+        'upcoming.comments': 'Комментарии',
         'upcoming.recurring': 'Регулярное',
         'upcoming.confirmed': 'Вы участвуете',
         'upcoming.notConfirmed': 'Вы не участвуете',
@@ -275,55 +336,121 @@ const translations = {
         'upcoming.loadMore': 'Показать еще'
     },
     'en': {
+        'day.copyEvent': 'Copy event',
+        'day.eventCopied': 'Event copied',
+        'js.deleteComment': 'Delete comment',
+        'agent.copyUrl': 'Copy server URL',
+        'agent.saved': 'Hide saved key',
+        'agent.placeholder': 'Connection name',
+        'group.tools': 'Group tools',
+        'agent.placeholder': 'Assistant',
+        'summary.own': 'Free {free} · Busy {busy}',
+        'calendar.account': 'Google Calendar',
+        'admin.loadError': 'Could not load users',
+        'nav.workspace': 'Groups and tools',
+        'auth.forgot': 'Forgot your password?',
+        'auth.help': 'Ask your AskDate administrator to reset your password. Sign in with the temporary password and change it in your profile.',
+        'auth.min': '8 to 256 characters',
+        'auth.invite': 'Sign in or create an account to join the group you were invited to.',
+        'auth.current': 'Current password',
+        'auth.invalidCurrent': 'Check your current password.',
+        'auth.changed': 'Password changed',
+        'auth.exists': 'An account with this email already exists. Please sign in.',
+        'auth.show': 'Show password',
+        'auth.hide': 'Hide password',
+        'auth.finish': 'How should you appear in the group?',
+        'common.retry': 'Try again',
+        'group.slots': 'Everyone is free',
+        'group.count': 'Members · {n}',
+        'group.leave': 'Leave group',
+        'group.nameRequired': 'Enter a group name',
+        'empty.title': 'Groups',
+        'role.user': 'User',
+        'admin.search': 'Search by email or ID',
+        'admin.filter': 'Filter by role',
+        'admin.all': 'All roles',
+        'admin.count': 'Showing {n} of {total}',
+        'admin.noAccess': 'Administrators only',
+        'admin.done': 'Changes saved',
+        'agent.title': 'MCP agents',
+        'agent.scope': 'The agent can read, set and erase only your availability in "{group}".',
+        'agent.url': 'MCP server URL',
+        'agent.name': 'Agent name',
+        'agent.expiry': 'Access duration',
+        'agent.week': '7 days',
+        'agent.month': '30 days',
+        'agent.quarter': '90 days',
+        'agent.create': 'Create key',
+        'agent.save': 'Save this key now. It is shown only once.',
+        'agent.copy': 'Copy key',
+        'agent.guide': 'Select Streamable HTTP in the agent settings and enter the key as the Bearer token.',
+        'agent.revoke': 'Revoke key',
+        'agent.confirm': 'Revoke access for "{name}"?',
+        'agent.copied': 'Key copied',
+        'agent.until': 'until {date}',
+        'rec.date': 'Date',
+        'rec.invalid': 'Check the date and repeat settings.',
+        'calendar.add': 'Add to calendar',
+        'calendar.duration': 'Duration, min',
+        'calendar.google': 'Open in Google Calendar',
+        'calendar.googleAdd': 'Add to Google Calendar',
+        'calendar.disconnect': 'Disconnect Google Calendar',
+        'calendar.disconnected': 'Google Calendar disconnected',
+        'calendar.ics': 'Download event as .ics',
+        'calendar.success': 'Event added to Google Calendar',
+        'calendar.exists': 'Event already added',
+        'calendar.failed': 'Unable to add the event. Try again or open it in Google Calendar.',
+        'calendar.single': 'This occurrence only',
+        'calendar.noTitle': 'Meeting',
         'nav.createGroup': 'Create Group',
         'nav.joinGroup': 'Join Group',
         'nav.profile': 'Profile',
         'nav.logout': 'Logout',
-        'nav.menu': 'Menu',
-        'nav.admin': 'Admin',
+        'nav.menu': 'Account menu',
+        'nav.admin': 'Manage users',
         'nav.notifications': 'Notifications',
-        'realtime.online': 'Online — changes arrive instantly',
-        'realtime.offline': 'No connection — fallback mode active',
+        'realtime.online': 'Online – changes arrive instantly',
+        'realtime.offline': 'No connection – fallback mode active',
         'common.close': 'Close',
         'error.prefix': 'Error',
-        'login.title': 'Login',
+        'login.title': 'Sign in to AskDate',
         'login.email': 'Email',
         'login.password': 'Password',
         'login.submit': 'Login',
         'login.noAccount': 'Don\'t have an account?',
-        'login.toRegister': 'Register',
+        'login.toRegister': 'Create account',
         'reg.title': 'Register',
         'reg.email': 'Email',
         'reg.password': 'Password',
         'reg.confirmPassword': 'Confirm Password',
         'reg.firstName': 'First Name',
-        'reg.lastName': 'Last Name',
-        'reg.submit': 'Register',
+        'reg.lastName': 'Last name (optional)',
+        'reg.submit': 'Create account',
         'reg.hasAccount': 'Already have an account?',
         'reg.toLogin': 'Login',
         'sidebar.title': 'My Groups',
-        'group.invite': 'Invite:',
-        'group.copyLink': 'Copy link',
+        'group.invite': 'Invite to group',
+        'group.copyLink': 'Copy invite link',
         'group.qr': 'QR code',
-        'group.settings': 'Settings',
+        'group.settings': 'Group settings',
         'day.participants': 'Participants',
         'day.comments': 'Comments',
         'day.addComment': 'Add a comment...',
-        'day.send': 'Send',
-        'day.copy': 'Copy day',
+        'day.send': 'Post comment',
+        'day.copy': 'Copy day summary',
         'day.prev': 'Previous day',
         'day.next': 'Next day',
         'day.noEvents': 'No events on this day',
-        'day.createEvent': '+ New event',
-        'day.myAvailability': 'Me',
+        'day.createEvent': 'Create event',
+        'day.myAvailability': 'My time',
         'day.free': 'Free',
         'day.busy': 'Busy',
         'day.nobodyMarked': 'Nobody has marked this day yet',
         'day.noMarks': 'no marks',
         'day.myMarksEmpty': 'No marks on this day',
         'day.editingMark': 'Editing a mark',
-        'day.editMark': 'edit',
-        'day.removeMark': 'remove',
+        'day.editMark': 'Edit availability',
+        'day.removeMark': 'Remove availability',
         'day.busyAllDay': 'Busy all day',
         'day.freeAllDay': 'Free all day',
         // how other members' days are described
@@ -347,64 +474,63 @@ const translations = {
         'time.minute': 'minutes',
         'modal.createTitle': 'Create Group',
         'modal.createName': 'Group Name',
-        'modal.createBtn': 'Create',
         'modal.joinTitle': 'Join Group',
         'modal.joinLink': 'Invite Link or URL',
-        'modal.joinBtn': 'Join',
+        'modal.joinBtn': 'Join group',
         'modal.editTitle': 'Group Settings',
-        'modal.editSave': 'Save',
+        'modal.editSave': 'Save group name',
         'modal.editParticipants': 'Participants',
         'modal.editDelete': 'Delete Group',
         'modal.profTitle': 'Edit Profile',
         'modal.profLogin': 'Login',
         'modal.profFirst': 'First Name',
-        'modal.profLast': 'Last Name',
+        'modal.profLast': 'Last name (optional)',
         'modal.profPassTitle': 'Update Password',
-        'modal.profPass': 'New Password (leave blank to keep current)',
+        'modal.profPass': 'New password',
         'modal.profSave': 'Save',
         'role.admin': 'Administrator',
-        'modal.adminTitle': 'Admin panel',
+        'modal.adminTitle': 'Users',
         'modal.statsTitle': 'Group stats',
-        'modal.qrTitle': 'Invite QR code',
+        'modal.qrTitle': 'Invite to group',
         'dialog.ok': 'OK',
         'dialog.cancel': 'Cancel',
         'tool.label': 'Tool',
         'tool.view': 'View',
         'tool.free': 'Free',
         'tool.busy': 'Busy',
-        'tool.done': 'Done',
+        'tool.done': 'Finish marking dates',
         'tool.viewTip': 'Click a day to open it: availability, events, comments (key 1)',
         'tool.freeTip': '“Free” brush: click or drag over days to mark them; from your own mark, to clear (key 2)',
         'tool.busyTip': '“Busy” brush: click or drag over days to mark them; from your own mark, to clear (key 3)',
-        'hint.viewEmpty': 'Click a day to mark your availability or create an event. For quick marking pick the “Free” or “Busy” brush.',
-        'hint.brushFree': '“Free” brush: click or drag to mark days; from your own mark, to clear.',
-        'hint.brushBusy': '“Busy” brush: click or drag to mark days; from your own mark, to clear.',
+        'hint.viewEmpty': 'Choose a date for a meeting or mark multiple days with Free and Busy.',
+        'hint.brushFree': 'Select free days. Select again to erase.',
+        'hint.brushBusy': 'Select busy days. Select again to erase.',
         'cal.today': 'Today',
         'cal.prevHint': 'Previous month',
         'cal.nextHint': 'Next month',
         'cal.more': '{n} more',
         'cal.participantsShort': 'ppl',
         'cal.eventsShort': 'ev.',
-        'legend.free': 'My free days',
-        'legend.busy': 'My busy days',
+        'legend.free': 'I am free',
+        'legend.busy': 'I am busy',
         'legend.event': 'Days with events',
         'legend.allFree': 'Everyone is free',
         'legend.groupBar': 'Group availability',
-        'legend.groupBarTip': 'The bar at the bottom of a day is the whole day: green — everyone is free, red — someone is busy, grey — not everyone has marked',
+        'legend.groupBarTip': 'The bar at the bottom of a day is the whole day: green – everyone is free, red – someone is busy, grey – not everyone has marked',
         'legend.defaultFree': 'Treat unmarked days as free',
         'legend.defaultFreeTip': 'Turn on if you are free every day except the ones marked busy: unmarked days then count as free for the group',
         'legend.defaultFreeShort': 'unmarked days are free',
-        'summary.text': 'This month: {free} free · {busy} busy · {common} work for everyone',
+        'summary.text': 'Free {free} · Busy {busy} · Works for everyone {common}',
         'toolbar.stats': 'Stats',
-        'toolbar.export': 'Export iCal',
-        'empty.noGroups': 'No groups yet. Create one or join via invite.',
+        'toolbar.export': 'Download group calendar (.ics)',
+        'empty.noGroups': 'Create a shared calendar or join a group with an invitation.',
         'upcoming.search': 'Search by title or creator...',
         'admin.reset': 'Reset password',
-        'admin.delete': 'Delete',
+        'admin.delete': 'Delete user',
         'admin.makeAdmin': 'Make admin',
-        'admin.removeAdmin': 'Revoke admin',
-        'admin.verified': 'verified',
-        'admin.notVerified': 'not verified',
+        'admin.removeAdmin': 'Remove admin rights',
+        'admin.verified': 'Active',
+        'admin.notVerified': 'Inactive',
         'admin.created': 'created',
         'admin.empty': 'No users',
         'admin.newPassword': 'New password for',
@@ -412,8 +538,6 @@ const translations = {
         'admin.confirmRole': 'Change role of user',
         'admin.toAdmin': 'to administrator?',
         'admin.toUser': 'to regular user?',
-        'admin.selfRole': 'You cannot change your own role',
-        'admin.selfDelete': 'You cannot delete your own account',
         'stats.total': 'Total events',
         'stats.upcoming': 'Upcoming events',
         'stats.participation': 'My participation',
@@ -423,7 +547,7 @@ const translations = {
         'stats.myMarks': 'My marks',
         'stats.myMarksValue': '{free} free · {busy} busy',
         'settings.myMarks': 'My availability marks',
-        'settings.clearMarks': 'Clear my marks',
+        'settings.clearMarks': 'Clear my availability in this group',
         'settings.clearMarksConfirm': 'Remove all your marks in this group?',
         'settings.marksCleared': 'Your marks were cleared',
         'settings.noMarks': 'You have no marks in this group yet',
@@ -440,7 +564,7 @@ const translations = {
         'js.creator': 'Creator',
         'js.member': 'Member',
         'js.you': 'you',
-        'js.remove': 'Remove',
+        'js.remove': 'Remove member from group',
         'js.deleteConfirm': 'Are you sure you want to delete this group?',
         'js.groupDeleted': 'Group “{name}” was deleted',
         'js.enterLink': 'Enter an invite link or code',
@@ -448,31 +572,31 @@ const translations = {
         'js.joined': 'You joined the group',
         'js.removeConfirm': 'Remove this participant?',
         'js.leaveConfirm': 'Leave the group “{name}”?',
-        'js.convenient': 'Mark as unavailable',
-        'js.markConvenient': '+ Mark as available',
+        'js.convenient': 'Leave event',
+        'js.markConvenient': 'Join event',
         'js.deleteNote': 'Delete event',
         'js.deleteNoteConfirm': 'Delete this event?',
-        'js.virtualDelete': 'This is a repeat of a series. It cannot be deleted on its own — delete the series instead.',
+        'js.virtualDelete': 'This is a repeat of a series. It cannot be deleted on its own – delete the series instead.',
         'js.noParticipants': 'No participants yet',
         'js.edited': '(edited)',
-        'js.edit': 'Edit',
+        'js.edit': 'Edit comment',
         'js.deleteCommentConfirm': 'Delete comment?',
         'js.noComments': 'No comments yet',
         'js.cancel': 'Cancel',
-        'js.save': 'Save',
-        'js.linkCopied': 'Link copied!',
+        'js.save': 'Save comment',
+        'js.linkCopied': 'Link copied',
         'js.copiedDay': 'Day copied to clipboard',
         'js.exportDone': 'Calendar exported to iCal',
         'js.clipboardError': 'Could not copy to clipboard',
-        'js.fillReg': 'Fill in all registration fields',
+        'js.fillReg': 'Enter your first name, email and password.',
         'js.passwordMismatch': 'Passwords do not match',
-        'js.regError': 'Registration failed: ',
+        'js.regError': 'Check your email and password.',
         'js.fillLogin': 'Fill in the login fields',
         'js.loginError': 'Wrong email or password',
         'js.networkError': 'Could not reach the server',
         'js.profNotFound': 'Profile not found',
-        'js.profReq': 'First name and last name are required.',
-        'js.profUpdated': 'Profile updated!',
+        'js.profReq': 'Enter a first name.',
+        'js.profUpdated': 'Profile updated',
         'js.profFail': 'Error saving profile',
         'js.profLoadFail': 'Failed to load profile',
         'js.deleteSeries': 'Delete series',
@@ -484,10 +608,10 @@ const translations = {
         'js.recurrenceInfo': 'Recurring event',
         'js.noEvents': 'No events',
         'js.eventOf': 'of',
-        'js.editTitle': 'Edit title',
-        'js.saveTitle': 'Save',
+        'js.editTitle': 'Edit event title',
+        'js.saveTitle': 'Save title',
         'js.titlePlaceholder': 'Event title',
-        'js.addTitle': 'Click to add a title',
+        'js.addTitle': 'Untitled event',
         'toast.freeDay': 'Free: {date}',
         'toast.busyDay': 'Busy: {date}',
         'toast.clearedDay': 'Mark cleared: {date}',
@@ -521,7 +645,6 @@ const translations = {
         'rec.endDateLabel': 'End date',
         'rec.endDateRequired': 'Pick an end date',
         'rec.endCountLabel': 'Number of occurrences',
-        'rec.apply': 'Create',
         'modal.recurrenceTitle': 'New event',
         'rec.noteTitle': 'Title (optional)',
         'rec.noteTitlePlaceholder': 'Event title',
@@ -538,8 +661,8 @@ const translations = {
         'nav.upcoming': 'Upcoming',
         'upcoming.noEvents': 'No upcoming events',
         'upcoming.noMatch': 'Nothing found',
-        'upcoming.participants': 'participants',
-        'upcoming.comments': 'comments',
+        'upcoming.participants': 'Participants',
+        'upcoming.comments': 'Comments',
         'upcoming.recurring': 'Recurring',
         'upcoming.confirmed': 'You are attending',
         'upcoming.notConfirmed': 'Not attending',
@@ -576,7 +699,7 @@ function applyTranslations() {
     document.querySelectorAll('[data-aria-i18n]').forEach(node => { node.setAttribute('aria-label', getT(node.getAttribute('data-aria-i18n'))); });
 
     el('langSwitchBtn').innerText = currentLang === 'ru' ? 'EN' : 'RU';
-    el('groupParticipantCountLabel').innerText = getT('js.participants');
+    if (window.currentGroup) renderGroupHeader(window.currentGroup);
 
     setRealtimeStatus(window._realtimeOnline === true);
     updateNotifyButton();
@@ -588,7 +711,9 @@ function toggleLanguage() {
     currentLang = currentLang === 'ru' ? 'en' : 'ru';
     localStorage.setItem('askdate_lang', currentLang);
     applyTranslations();
-    fetchGroups(); // group names and participant roles
+    if (!window.token) return;
+    if (!el('adminModal').classList.contains('hidden')) renderAdminUsers();
+    fetchGroups();
     if (window.currentGroup) renderParticipantsModal(window.currentGroup);
     redrawAvailability();
 }
@@ -610,7 +735,7 @@ window.currentGroup = null;   // GroupDto of the opened group (with participants
 window.currentNotes = [];     // events of the opened group (including virtual instances)
 window.currentMarks = [];     // every member's marks: [{ profileId, date: 'YYYY-MM-DD', type: MARK_FREE | MARK_BUSY }]
 window.selectedNote = null;
-let currentTool = 'view';     // 'view' | 'free' | 'busy' — what a click on the calendar does
+let currentTool = 'view';     // 'view' | 'free' | 'busy' – what a click on the calendar does
 let groupsLoaded = false;
 const commentsCache = new Map(); // noteId -> comments; realtime events invalidate it
 
@@ -683,7 +808,8 @@ function formatDateTime(value) {
 function noteTime(note) {
     const match = String(note.date || '').match(/T(\d{2}):(\d{2})/);
     if (!match) return null;
-    return (match[1] === '00' && match[2] === '00') ? null : `${match[1]}:${match[2]}`;
+    const allDay = note.isAllDay ?? (match[1] === '00' && match[2] === '00');
+    return allDay ? null : `${match[1]}:${match[2]}`;
 }
 
 async function copyText(text) {
@@ -722,15 +848,15 @@ function isTokenExpired(token) {
     if (!token) return true;
     const payload = parseJwt(token);
     if (!payload || !payload.exp) return true;
-    return (payload.exp * 1000) < (Date.now() - 30000); // 30s buffer against clock skew
+    return (payload.exp * 1000) < (Date.now() + 30000); // 30s buffer against clock skew
 }
 
 function isAdminUser() {
-    return jwtRole(parseJwt(window.token)) === 'Administrator';
+    return (window.currentUserRole || jwtRole(parseJwt(window.token))) === 'Administrator';
 }
 
 function updateAdminVisibility() {
-    const admin = isAdminUser();
+    const admin = !!window.token && isAdminUser();
     el('adminBtn').classList.toggle('hidden', !admin);
     el('adminMenuLink').classList.toggle('hidden', !admin);
 }
@@ -756,6 +882,11 @@ function resetAppState() {
     el('groupsList').innerHTML = '';
     el('groupsEmpty').classList.add('hidden');
     el('headerUserName').innerText = '';
+    el('headerAvatar').replaceChildren();
+    el('accountEmail').innerText = '';
+    el('groupExtras').classList.add('hidden');
+    el('workspace').classList.remove('hidden');
+    switchTab('calendar');
     el('headerUserName').title = '';
     el('upcomingSearch').value = '';
     el('upcomingEventsList').innerHTML = '';
@@ -763,6 +894,14 @@ function resetAppState() {
 }
 
 function clearSession() {
+    closeAllModals();
+    pendingProfile = null;
+    clearCalendarSession();
+    adminUsers = [];
+    el('adminUsersList').replaceChildren();
+    window.currentUserRole = '';
+    window.currentUserEmail = '';
+    window.currentUserId = null;
     window.token = '';
     window.profileId = '';
     window.refreshToken = '';
@@ -790,6 +929,10 @@ const REFRESH_LOCK_KEY = 'askdate_refresh_lock';
 function adoptStoredTokens() {
     const token = localStorage.getItem('askdate_token');
     if (!token) return false;
+    if (window.profileId && String(parseJwt(token)?.profileId) !== String(window.profileId)) {
+        location.reload();
+        return false;
+    }
 
     window.token = token;
     window.refreshToken = localStorage.getItem('askdate_refresh_token') || window.refreshToken;
@@ -882,6 +1025,7 @@ function showDialog(text, withCancel) {
 
         const close = value => {
             overlay.classList.add('hidden');
+            el('customDialogText').textContent = '';
             document.removeEventListener('keydown', onKey);
             okBtn.onclick = null;
             cancelBtn.onclick = null;
@@ -922,10 +1066,20 @@ function showToast(message, type) {
 }
 
 function toggleMobileMenu() {
-    el('mobileMenuDropdown').classList.toggle('hidden');
+    const hidden = el('mobileMenuDropdown').classList.toggle('hidden');
+    el('accountBtn').setAttribute('aria-expanded', String(!hidden));
 }
 
+document.addEventListener('click', event => {
+    if (!event.target.closest('#accountBtn')) toggleMobileMenuIfOpen();
+});
+
 document.addEventListener('DOMContentLoaded', () => {
+    fillTimeSelects();
+    writeRangeForm('brush');
+    writeRangeForm('panel');
+    setupActionHints();
+    setupCalendarTransfer();
     applyTranslations();
 
     const joinCode = new URLSearchParams(window.location.search).get('join');
@@ -937,37 +1091,68 @@ document.addEventListener('DOMContentLoaded', () => {
     el('upcomingSearch').addEventListener('input', debounce(() => renderUpcomingEvents(), 200));
     setupKeyboardShortcuts();
 
+    document.addEventListener('visibilitychange', async () => {
+        if (document.hidden || !window.token || !window.profileId) return;
+        const me = await usersApi('/User/me', 'GET', null, { silent: true });
+        if (!me || !window.token) return;
+        window.currentUserRole = me.role;
+        updateAdminVisibility();
+        if (!isAdminUser() && !el('adminModal').classList.contains('hidden')) closeAllModals();
+    });
+
     if (!window.token || !window.profileId) {
         showView('loginView');
         return;
     }
-    if (isTokenExpired(window.token)) {
+    if (isTokenExpired(window.token) || !parseJwt(window.token)?.profileId) {
         tryRefreshToken().then(refreshed => (refreshed ? checkAuth() : forceLogout(false)));
     } else {
         checkAuth();
     }
 });
 
+let modalTrigger = null;
+
 function openModal(id) {
+    if (el('appOverlay').classList.contains('hidden')) modalTrigger = document.activeElement;
     closeDayPanel();
+    toggleMobileMenuIfOpen();
     el('appOverlay').classList.remove('hidden');
     document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
     const modal = el(id);
     modal.classList.remove('hidden');
     modal.scrollTop = 0;
-    const focusTarget = modal.querySelector('input:not([type=hidden]):not([disabled]), select, textarea') || modal.querySelector('.close-btn');
-    if (focusTarget) setTimeout(() => focusTarget.focus(), 30);
+    const focusTarget = modal.querySelector('input:not([type=hidden]):not([disabled]):not([readonly]), select, textarea') || modal.querySelector('.close-btn');
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
 }
 
 function closeAllModals() {
     el('appOverlay').classList.add('hidden');
     document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+    hideAgentKey();
+    el('passwordForm').reset();
+    modalTrigger?.focus({ preventScroll: true });
+    modalTrigger = null;
 }
 
 function showView(viewId) {
-    ['loginView', 'registerView', 'mainView'].forEach(id => el(id).classList.toggle('hidden', id !== viewId));
-    el('navMenu').classList.toggle('hidden', viewId !== 'mainView');
-    if (viewId !== 'mainView') el('mobileMenuDropdown').classList.add('hidden');
+    const signedIn = viewId === 'mainView';
+    ['loginView', 'registerView', 'finishView', 'mainView'].forEach(id => el(id).classList.toggle('hidden', id !== viewId));
+    el('authView').classList.toggle('hidden', signedIn);
+    el('navMenu').classList.toggle('hidden', !signedIn);
+    el('inviteNotice').classList.toggle('hidden', !localStorage.getItem('pending_join'));
+    toggleMobileMenuIfOpen();
+    resetPasswordVisibility(el('authView'));
+    el('authView').querySelectorAll('input[type=password]').forEach(input => { input.value = ''; });
+    if (!signedIn) {
+        const form = el(viewId);
+        form.querySelector('.form-error').textContent = '';
+        if (viewId === 'registerView' && !el('regEmail').value) el('regEmail').value = el('loginEmail').value;
+        if (viewId === 'loginView' && el('regEmail').value) el('loginEmail').value = el('regEmail').value;
+    } else {
+        updateAdminVisibility();
+        el('authView').querySelectorAll('form').forEach(form => form.reset());
+    }
 }
 
 // ============================================================
@@ -986,11 +1171,20 @@ function describeError(response, problem) {
     return `${getT('error.prefix')}: ${(problem && (problem.detail || problem.title)) || `${response.status} ${response.statusText}`}`;
 }
 
-async function request(base, endpoint, method, body, opts, isUsersApi) {
+async function request(base, endpoint, method, body, opts) {
+    try {
+        return await sendRequest(base, endpoint, method, body, opts);
+    } catch {
+        window._lastApiStatus = 0;
+        if (!opts.silent) showToast(getT('js.networkError'), 'error');
+        return { ok: false, status: 0 };
+    }
+}
+
+async function sendRequest(base, endpoint, method, body, opts) {
     if (!await ensureFreshToken()) return { ok: false, status: 0 };
 
     const headers = { 'Authorization': `Bearer ${window.token}` };
-    if (!isUsersApi) headers['X-Profile-Id'] = window.profileId; // kept for tokens issued before the profileId claim
     const options = { method, headers };
     if (body !== null && body !== undefined) {
         headers['Content-Type'] = 'application/json';
@@ -1022,14 +1216,14 @@ async function request(base, endpoint, method, body, opts, isUsersApi) {
 // Main API. Resolves to the parsed body, `true` for an empty 2xx response, or `false` on failure.
 // An alert is shown on failure unless opts.silent; the status is left in window._lastApiStatus.
 async function apiCall(endpoint, method = 'GET', body = null, opts = {}) {
-    const result = await request(API_URL, endpoint, method, body, opts, false);
+    const result = await request(API_URL, endpoint, method, body, opts);
     if (!result.ok) return false;
     return (result.data !== null) ? result.data : true;
 }
 
 // Users / auth microservice. Same contract as apiCall, except that failures resolve to null.
 async function usersApi(endpoint, method = 'GET', body = null, opts = {}) {
-    const result = await request(USERS_API_URL, endpoint, method, body, opts, true);
+    const result = await request(USERS_API_URL, endpoint, method, body, opts);
     if (!result.ok) return null;
     return (result.data !== null) ? result.data : true;
 }
@@ -1037,75 +1231,95 @@ async function usersApi(endpoint, method = 'GET', body = null, opts = {}) {
 // ============================================================
 // Auth views
 // ============================================================
-async function registerUser() {
-    const email = el('regEmail').value.trim();
-    const password = el('regPassword').value;
-    const confirmPassword = el('regConfirmPassword').value;
-    const firstName = el('regFirstName').value.trim();
-    const lastName = el('regLastName').value.trim();
+function togglePassword(button) {
+    const input = button.previousElementSibling;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+    setActionIcon(button, show ? 'eyeOff' : 'eye', show ? 'auth.hide' : 'auth.show');
+}
 
-    if (!email || !password || !confirmPassword || !firstName || !lastName) return appAlert(getT('js.fillReg'));
-    if (password !== confirmPassword) return appAlert(getT('js.passwordMismatch'));
+function resetPasswordVisibility(container) {
+    container.querySelectorAll('.password-toggle[aria-pressed=true]').forEach(togglePassword);
+}
 
+async function submitForm(id, action) {
+    const form = el(id);
+    const button = form.querySelector('[type=submit]');
+    if (button.disabled || !form.reportValidity()) return;
+    const error = form.querySelector('.form-error');
+    error.textContent = '';
+    button.disabled = true;
     try {
-        const regRes = await fetch(`${USERS_API_URL}/User/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, confirmPassword })
-        });
-        if (!regRes.ok) {
-            const problem = await readProblem(regRes);
-            return appAlert(getT('js.regError') + ((problem && (problem.detail || problem.title)) || regRes.statusText));
-        }
-
-        const loginRes = await fetch(`${USERS_API_URL}/User/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-        });
-        if (!loginRes.ok) return appAlert(getT('js.loginError'));
-        const loginData = await loginRes.json();
-
-        // The profile is bound to the account that has just logged in
-        const profileRes = await fetch(`${USERS_API_URL}/Profile/add`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${loginData.token}` },
-            body: JSON.stringify({ firstName, lastName, age: 0, gender: 'Unspecified', about: '', currentAvatar: '', status: 1 })
-        });
-        if (!profileRes.ok) return appAlert(`${getT('error.prefix')}: ${getT('js.profNotFound')}`);
-        const profileId = await profileRes.json();
-
-        setTokens(loginData.token, profileId, loginData.refreshToken);
-    } catch (e) {
-        console.error(e);
-        appAlert(getT('js.networkError'));
+        const message = await action();
+        if (message) error.textContent = message;
+    } catch {
+        error.textContent = getT('js.networkError');
+    } finally {
+        button.disabled = false;
     }
 }
 
-async function loginUser() {
-    const email = el('loginEmail').value.trim();
-    const password = el('loginPassword').value;
-    if (!email || !password) return appAlert(getT('js.fillLogin'));
+function authRequest(path, body, token) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return fetch(USERS_API_URL + path, { method: 'POST', headers, body: JSON.stringify(body) });
+}
 
-    try {
-        const res = await fetch(`${USERS_API_URL}/User/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-        });
-        if (!res.ok) return appAlert(getT('js.loginError'));
-        const data = await res.json();
+let pendingProfile = null;
 
-        const profRes = await fetch(`${USERS_API_URL}/Profile/user/${data.userId}`, { headers: { 'Authorization': `Bearer ${data.token}` } });
-        if (!profRes.ok) return appAlert(getT('js.profNotFound'));
-        const profiles = await profRes.json();
-        if (!Array.isArray(profiles) || !profiles.length) return appAlert(getT('js.profNotFound'));
-
-        setTokens(data.token, profiles[0].id, data.refreshToken);
-    } catch (e) {
-        console.error(e);
-        appAlert(getT('js.networkError'));
+function acceptSession(data) {
+    const profileId = parseJwt(data.token)?.profileId;
+    if (!profileId) {
+        pendingProfile = data;
+        showView('finishView');
+        return;
     }
+    pendingProfile = null;
+    setTokens(data.token, profileId, data.refreshToken);
+}
+
+function registerUser() {
+    return submitForm('registerView', async () => {
+        const email = el('regEmail').value.trim();
+        const password = el('regPassword').value;
+        const confirmPassword = el('regConfirmPassword').value;
+        const firstName = el('regFirstName').value.trim();
+        const lastName = el('regLastName').value.trim();
+        if (!firstName || !password.trim() || !email) return getT('js.fillReg');
+        if (password !== confirmPassword) return getT('js.passwordMismatch');
+        const res = await authRequest('/User/register', { email, password, confirmPassword, firstName, lastName });
+        if (!res.ok) {
+            if (res.status >= 500) return getT('js.networkError');
+            return getT((await res.text()).includes('Email already exists') ? 'auth.exists' : 'js.regError');
+        }
+        acceptSession(await res.json());
+    });
+}
+
+function loginUser() {
+    return submitForm('loginView', async () => {
+        const email = el('loginEmail').value.trim();
+        const password = el('loginPassword').value;
+        if (!email || !password) return getT('js.fillLogin');
+        const res = await authRequest('/User/login', { email, password });
+        if (!res.ok) return getT(res.status >= 500 ? 'js.networkError' : 'js.loginError');
+        acceptSession(await res.json());
+    });
+}
+
+// A registration interrupted before profile creation in older versions can be completed on login.
+function finishProfile() {
+    return submitForm('finishView', async () => {
+        const firstName = el('finishName').value.trim();
+        if (!firstName) return getT('js.profReq');
+        const session = pendingProfile;
+        const res = await authRequest('/Profile/add', { firstName, lastName: '', gender: 'Unspecified', status: 1 }, session.token);
+        if (!res.ok && res.status !== 409) return getT('js.profFail');
+        const refresh = await authRequest('/User/refresh', { refreshToken: session.refreshToken });
+        if (!refresh.ok) { logoutUser(); showToast(getT('js.profNotFound'), 'error'); return; }
+        acceptSession(await refresh.json());
+    });
 }
 
 function setTokens(token, profileId, refreshToken) {
@@ -1120,16 +1334,22 @@ function setTokens(token, profileId, refreshToken) {
 }
 
 function logoutUser() {
+    const session = pendingProfile || window;
+    if (session.refreshToken) authRequest('/User/logout', { refreshToken: session.refreshToken }, session.token).catch(() => {});
     clearSession();
     showView('loginView');
 }
 
 async function checkAuth() {
     if (!window.token || !window.profileId) { showView('loginView'); return; }
+    window.profileId = String(parseJwt(window.token)?.profileId || window.profileId);
+    localStorage.setItem('askdate_profileId', window.profileId);
     if (!await ensureFreshToken()) return;
 
     showView('mainView');
+    el('loadError').classList.add('hidden');
     fetchCurrentUserName();
+    loadCalendarConfig();
     ensureRealtime();
 
     const pendingJoin = localStorage.getItem('pending_join');
@@ -1141,27 +1361,40 @@ async function checkAuth() {
 
     const groups = await fetchGroups();
     const savedGroupId = localStorage.getItem('askdate_currentGroupId');
-    if (savedGroupId && !window.currentGroupId && Array.isArray(groups) && groups.some(g => String(g.id) === savedGroupId)) {
-        loadGroup(savedGroupId);
+    if (groups?.length && !window.currentGroupId) {
+        const saved = groups.find(g => String(g.id) === savedGroupId);
+        await loadGroup((saved || groups[0]).id);
     }
 }
 
 async function fetchCurrentUserName() {
-    const profile = await usersApi(`/Profile/${window.profileId}`, 'GET', null, { silent: true });
+    const id = window.profileId;
+    const [profile, me] = await Promise.all([
+        usersApi('/Profile/' + id, 'GET', null, { silent: true }),
+        usersApi('/User/me', 'GET', null, { silent: true })
+    ]);
+    if (!window.token || id !== window.profileId) return;
+    window.currentUserRole = me?.role || '';
+    updateAdminVisibility();
     if (!profile) return;
     const name = el('headerUserName');
     name.innerText = `${profile.firstName || ''} ${profile.lastName || ''}`.trim();
 
-    const me = await usersApi('/User/me', 'GET', null, { silent: true });
     window.currentUserId = me ? me.userId : null;   // used when changing the password
     window.currentUserEmail = me ? me.email : '';
     window.currentUserRole = me ? me.role : '';
     name.title = window.currentUserEmail;
+    el('accountEmail').textContent = window.currentUserEmail;
+    el('headerAvatar').innerHTML = avatarHtml(name.innerText, Number(id));
 }
 
 // ============================================================
 // Groups
 // ============================================================
+function toggleGroups(expanded = el('groupSwitcher').getAttribute('aria-expanded') !== 'true') {
+    el('groupSwitcher').setAttribute('aria-expanded', String(expanded));
+}
+
 function showGroupsSkeleton() {
     el('groupsList').innerHTML = Array.from({ length: 3 }, () => '<li class="skeleton skeleton-line" style="padding:0;" aria-hidden="true"></li>').join('');
 }
@@ -1183,7 +1416,12 @@ function renderGroupsList(groups) {
             li = document.createElement('li');
             li.className = 'list-item group-item';
             li.dataset.groupId = key;
+            li.tabIndex = 0;
+            li.setAttribute('role', 'button');
             li.onclick = () => loadGroup(group.id);
+            li.onkeydown = event => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); li.click(); }
+            };
         }
         li.textContent = group.name;
         li.title = group.name;
@@ -1195,6 +1433,8 @@ function renderGroupsList(groups) {
 
     groupsLoaded = true;
     el('groupsEmpty').classList.toggle('hidden', groups.length > 0);
+    el('workspace').classList.toggle('hidden', !groups.length);
+    el('loadError').classList.add('hidden');
 }
 
 function markActiveGroupInList() {
@@ -1207,7 +1447,10 @@ async function fetchGroups() {
     if (!groupsLoaded && !el('groupsList').querySelector('li[data-group-id]')) showGroupsSkeleton();
     const groups = await apiCall('/groups', 'GET', null, { silent: true });
     if (!Array.isArray(groups)) {
-        if (!groupsLoaded) el('groupsList').innerHTML = '';
+        if (!groupsLoaded) {
+            el('groupsList').innerHTML = '';
+            el('loadError').classList.remove('hidden');
+        }
         return null;
     }
     renderGroupsList(groups);
@@ -1216,9 +1459,13 @@ async function fetchGroups() {
 
 async function createGroup() {
     const name = el('newGroupName').value.trim();
-    if (!name) return;
+    if (!name) return showToast(getT('group.nameRequired'), 'error');
 
+    const button = el('submitGroup');
+    if (button.disabled) return;
+    button.disabled = true;
     const group = await apiCall('/groups', 'POST', { name });
+    button.disabled = false;
     if (!group) return;
 
     el('newGroupName').value = '';
@@ -1227,15 +1474,32 @@ async function createGroup() {
     if (group.id) loadGroup(group.id);
 }
 
+let groupRequest = 0;
+
 async function loadGroup(id) {
+    toggleGroups(false);
+    const requestId = ++groupRequest;
     const group = await apiCall(`/groups/${id}`, 'GET', null, { silent: true });
+    if (!window.token || requestId !== groupRequest) return;
     if (!group) {
+        if (!window.currentGroupId) el('loadError').classList.remove('hidden');
+        else showToast(getT('js.networkError'), 'error');
         // Not accessible any more (removed from the group, or the group is gone)
         if (window._lastApiStatus === 403 || window._lastApiStatus === 404) forgetGroup(id);
         return;
     }
 
     closeDayPanel();
+    if (String(id) !== String(window.currentGroupId)) {
+        if (window.currentGroupId != null) leaveRealtimeGroup(window.currentGroupId);
+        window.currentMarks = [];
+        window.currentNotes = [];
+        window.selectedNote = null;
+        commentsCache.clear();
+        el('upcomingSearch').value = '';
+        setTool('view');
+        switchTab('calendar');
+    }
     joinRealtimeGroup(id);
 
     window.currentGroupId = id;
@@ -1244,12 +1508,16 @@ async function loadGroup(id) {
     window.currentGroupCreatorId = group.creatorProfileId;
 
     el('groupDetails').classList.remove('hidden');
+    el('groupExtras').classList.remove('hidden');
+    el('loadError').classList.add('hidden');
     el('calendarLegend').classList.remove('hidden');
     renderGroupHeader(group);
     renderParticipantsModal(group);
     renderDefaultFreeToggle();
     markActiveGroupInList();
-    await Promise.all([fetchNotes(), fetchMarks()]);
+    redrawAvailability();
+    const results = await Promise.all([fetchNotes(), fetchMarks()]);
+    if (groupRequest === requestId && results.includes(false)) showToast(getT('js.networkError'), 'error');
 }
 
 function renderGroupHeader(group) {
@@ -1259,10 +1527,12 @@ function renderGroupHeader(group) {
     const editingName = document.activeElement === el('editGroupNameInput');
     if (!editingName) {
         el('editGroupNameInput').value = group.name;
-        el('saveGroupNameBtn').style.display = 'none';
+        el('saveGroupNameBtn').classList.add('hidden');
     }
-    el('groupInviteLink').innerText = group.inviteLink;
-    el('groupParticipantCount').innerText = `${(group.participants || []).length}`;
+    el('groupInviteLink').value = window.location.origin + '/?join=' + encodeURIComponent(group.inviteLink);
+    const members = group.participants || [];
+    el('groupParticipantCount').innerText = tF('group.count', { n: members.length });
+    el('groupAvatars').innerHTML = members.slice(0, 3).map(p => avatarHtml(p.profileName, p.profileId, true)).join('');
     el('deleteGroupBtn').classList.toggle('hidden', !isCreator);
 }
 
@@ -1285,7 +1555,7 @@ function renderParticipantsModal(group) {
     participants.forEach(p => {
         const isSelf = String(p.profileId) === String(window.profileId);
         // Members remove themselves; the creator removes others. The creator leaves by deleting
-        // the group — otherwise it would be left without an owner.
+        // the group – otherwise it would be left without an owner.
         const canRemove = isSelf ? !isCreator : isCreator;
 
         const li = document.createElement('li');
@@ -1296,7 +1566,7 @@ function renderParticipantsModal(group) {
                 <span class="participant-name">${esc(p.profileName)}${isSelf ? ` <span style="opacity:0.6; font-size:12px;">(${esc(getT('js.you'))})</span>` : ''}</span>
                 <span class="participant-meta"><span class="role-badge">${esc(p.role === 1 ? getT('js.creator') : getT('js.member'))}</span>${p.unmarkedDaysFree ? ` · ${esc(getT('legend.defaultFreeShort'))}` : ''}</span>
             </span>
-            ${canRemove ? `<button type="button" class="btn-link" onclick="removeParticipant(${p.profileId})">${esc(getT('js.remove'))}</button>` : ''}`;
+            ${canRemove ? actionButton(isSelf ? 'leave' : 'personMinus', isSelf ? 'group.leave' : 'js.remove', `removeParticipant(${p.profileId})`) : ''}`;
         list.appendChild(li);
     });
 }
@@ -1326,7 +1596,7 @@ async function saveGroupName() {
     if (li) { li.textContent = newName; li.title = newName; }
     el('groupTitle').innerText = newName;
     el('groupTitle').title = newName;
-    el('saveGroupNameBtn').style.display = 'none';
+    el('saveGroupNameBtn').classList.add('hidden');
 }
 
 async function deleteCurrentGroup() {
@@ -1342,22 +1612,23 @@ async function deleteCurrentGroup() {
 }
 
 function copyInviteLink() {
-    const code = el('groupInviteLink').innerText;
-    if (!code) return;
-    copyText(`${window.location.origin}/?join=${code}`).then(ok => showToast(ok ? getT('js.linkCopied') : getT('js.clipboardError'), ok ? 'success' : 'error'));
+    copyText(el('groupInviteLink').value).then(ok => {
+        if (!ok) el('groupInviteLink').select();
+        showToast(getT(ok ? 'js.linkCopied' : 'js.clipboardError'), ok ? 'success' : 'error');
+    });
 }
 
 function showInviteQr() {
-    const code = el('groupInviteLink').innerText;
-    if (!code || typeof QRCode === 'undefined') return showToast(getT('error.prefix'), 'error');
-
-    el('qrInviteCode').innerText = code;
     el('qrContainer').innerHTML = '';
     openModal('qrModal');
+    const hasQr = typeof QRCode !== 'undefined';
+    el('qrContainer').classList.toggle('hidden', !hasQr);
+    el('qrLabel').classList.toggle('hidden', !hasQr);
+    if (!hasQr) return;
     // The QR library needs the modal to be laid out before it can measure its container
     setTimeout(() => {
         new QRCode(el('qrContainer'), {
-            text: `${window.location.origin}/?join=${code}`,
+            text: el('groupInviteLink').value,
             width: 200,
             height: 200,
             colorDark: '#293241',
@@ -1420,7 +1691,7 @@ async function removeParticipant(profileId) {
     if (ok === false) return;
 
     if (leavingSelf) {
-        // After leaving, the group is no longer readable — close it right away
+        // After leaving, the group is no longer readable – close it right away
         closeAllModals();
         leaveGroupView(getT('toast.leftGroup'));
         fetchGroups();
@@ -1432,6 +1703,7 @@ async function removeParticipant(profileId) {
 // Closes the opened group and returns to the list
 function leaveGroupView(message) {
     const groupId = window.currentGroupId;
+    toggleGroups(true);
     window.currentGroupId = null;
     window.currentGroupCreatorId = null;
     window.currentGroup = null;
@@ -1446,6 +1718,8 @@ function leaveGroupView(message) {
     if (groupId != null) leaveRealtimeGroup(groupId);
 
     el('groupDetails').classList.add('hidden');
+    el('groupExtras').classList.add('hidden');
+    closeAllModals();
     el('calendarLegend').classList.add('hidden');
     el('upcomingEventsList').innerHTML = '';
     setTool('view');
@@ -1464,7 +1738,9 @@ async function forgetGroup(id) {
 
 async function refreshCurrentGroup() {
     if (!window.currentGroupId) return;
-    const group = await apiCall(`/groups/${window.currentGroupId}`, 'GET', null, { silent: true });
+    const id = window.currentGroupId;
+    const group = await apiCall(`/groups/${id}`, 'GET', null, { silent: true });
+    if (id !== window.currentGroupId) return;
     if (!group) {
         if (window._lastApiStatus === 403 || window._lastApiStatus === 404) forgetGroup(window.currentGroupId);
         return;
@@ -1486,6 +1762,9 @@ window._activeTab = 'calendar';
 function switchTab(tab) {
     window._activeTab = tab;
     el('calendarTab').classList.toggle('hidden', tab !== 'calendar');
+    document.querySelector('.tool-switch').classList.toggle('hidden', tab !== 'calendar');
+    el('tabCalendar').setAttribute('aria-pressed', String(tab === 'calendar'));
+    el('tabUpcoming').setAttribute('aria-pressed', String(tab === 'upcoming'));
     el('upcomingTab').classList.toggle('hidden', tab !== 'upcoming');
     el('tabCalendar').classList.toggle('tab-active', tab === 'calendar');
     el('tabUpcoming').classList.toggle('tab-active', tab === 'upcoming');
@@ -1571,18 +1850,18 @@ function appendUpcomingEvents(isInitial) {
                  onclick="openDayPanelFromUpcoming('${dateStr}', ${note.id})"
                  onkeydown="if (event.key === 'Enter') openDayPanelFromUpcoming('${dateStr}', ${note.id})">
                 <div class="upcoming-card-header">
-                    ${hasTitle ? `<span class="upcoming-card-title">${esc(note.title)}</span>` : ''}
+                    <span class="upcoming-card-title">${esc(note.title || getT('calendar.noTitle'))}</span>
                     ${time ? `<span class="time-chip">${esc(time)}</span>` : ''}
                     ${isRecurring ? `<span class="upcoming-badge recurring-badge">&#x21bb; ${esc(getT('upcoming.recurring'))}</span>` : ''}
                 </div>
                 <div class="upcoming-card-body">
                     <div class="upcoming-card-info">
                         <svg class="upcoming-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        ${(note.confirmedProfileNames || []).length} ${esc(getT('upcoming.participants'))}
+                        ${esc(getT('upcoming.participants'))} · ${(note.confirmedProfileNames || []).length}
                     </div>
                     <div class="upcoming-card-info">
                         <svg class="upcoming-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                        ${(note.comments || []).length} ${esc(getT('upcoming.comments'))}
+                        ${esc(getT('upcoming.comments'))} · ${Number(note.commentCount || 0)}
                     </div>
                     <div class="upcoming-card-info">
                         <span class="upcoming-status ${isConfirmed ? 'status-confirmed' : 'status-not-confirmed'}">${esc(isConfirmed ? getT('upcoming.confirmed') : getT('upcoming.notConfirmed'))}</span>
@@ -1614,6 +1893,7 @@ function appendUpcomingEvents(isInitial) {
 // Stays on the "Upcoming" tab: the day panel opens on top of the list
 function openDayPanelFromUpcoming(dateStr, noteId) {
     openDayPanel(dateStr, noteId);
+    el('dayEventSection').scrollIntoView({ block: 'nearest' });
 }
 
 // ============================================================
@@ -1621,8 +1901,9 @@ function openDayPanelFromUpcoming(dateStr, noteId) {
 // ============================================================
 async function fetchNotes() {
     if (!window.currentGroupId) return false;
-    const notes = await apiCall(`/groups/${window.currentGroupId}/notes`, 'GET', null, { silent: true });
-    if (!Array.isArray(notes)) return false;
+    const groupId = window.currentGroupId;
+    const notes = await apiCall(`/groups/${groupId}/notes`, 'GET', null, { silent: true });
+    if (groupId !== window.currentGroupId || !Array.isArray(notes)) return false;
 
     window.currentNotes = notes;
     redrawAvailability();
@@ -1633,10 +1914,10 @@ async function fetchNotes() {
 // Availability marks
 // ============================================================
 // Derived view of the marks:
-//   marksByDate — date -> every member's marks on that day
-//   mineByDate  — date -> the current user's marks on that day
-//   days        — date -> { byMember, explicitFree, timeline, commonFree } for days that carry a mark
-//   eventDates  — dates that have at least one event
+//   marksByDate – date -> every member's marks on that day
+//   mineByDate  – date -> the current user's marks on that day
+//   days        – date -> { byMember, explicitFree, timeline, commonFree } for days that carry a mark
+//   eventDates  – dates that have at least one event
 // A mark is either whole-day (startTime null) or a [startTime, endTime) interval on one day.
 window._avail = { marksByDate: new Map(), mineByDate: new Map(), days: new Map(), eventDates: new Set() };
 
@@ -1644,7 +1925,7 @@ const DAY_MINUTES = 24 * 60;
 // A shorter overlap of everyone's free time is hardly a usable window
 const MIN_COMMON_WINDOW = 15;
 
-// Timeline states. The numbers are not ordered by "how bad" a state is — see stateRank.
+// Timeline states. The numbers are not ordered by "how bad" a state is – see stateRank.
 const T_UNKNOWN = 0;
 const T_FREE = 1;
 const T_BUSY = 2;
@@ -1682,7 +1963,7 @@ function myMarksOn(dateStr) {
     return window._avail.mineByDate.get(dateStr) || [];
 }
 
-// Type of my whole-day mark on that day, or 0 — only such marks tint the whole cell
+// Type of my whole-day mark on that day, or 0 – only such marks tint the whole cell
 function myAllDayType(dateStr) {
     const mark = myMarksOn(dateStr).find(isAllDayMark);
     return mark ? mark.type : 0;
@@ -1816,15 +2097,37 @@ function memberStateAt(dateStr, member, minute) {
 
 // "Everyone is free" on a day: there is a window (at least MIN_COMMON_WINDOW long) in which no member
 // is busy or unknown, and someone has marked the day explicitly. A single-member group gets no
-// outline — it would just duplicate the green tint.
+// outline – it would just duplicate the green tint.
 function isAllFree(dateStr) {
     const day = window._avail.days.get(dateStr);
     return currentParticipants().length > 1 && !!day && day.explicitFree && day.commonFree.length > 0;
 }
 
+function renderCommonSlots() {
+    const today = todayStr();
+    const now = new Date();
+    const minute = now.getHours() * 60 + now.getMinutes();
+    const dates = Array.from(window._avail.days.keys()).filter(date =>
+        date >= today && isAllFree(date) && (date !== today || window._avail.days.get(date).commonFree.some(s => s.to - minute >= MIN_COMMON_WINDOW))
+    ).sort().slice(0, 3);
+    el('commonSlots').classList.toggle('hidden', dates.length === 0);
+    el('slotList').replaceChildren(...dates.map(date => {
+        const button = document.createElement('button');
+        const time = document.createElement('span');
+        button.type = 'button';
+        button.textContent = formatDateHuman(date, { weekday: 'short', day: 'numeric', month: 'short' });
+        const windows = window._avail.days.get(date).commonFree.filter(s => date !== today || s.to - minute >= MIN_COMMON_WINDOW);
+        time.textContent = windows.map(s => s.from === 0 && s.to === DAY_MINUTES ? getT('range.allDay') : segmentRange(s)).join(', ');
+        button.append(time);
+        button.onclick = () => openDayPanel(date);
+        return button;
+    }));
+}
+
 // Recomputes everything that depends on marks, members or events
 function redrawAvailability() {
     window._avail = computeAvailability();
+    renderCommonSlots();
     refreshCalendarEvents();
     updateAvailabilitySummary();
     updateHint();
@@ -1843,8 +2146,9 @@ async function fetchMarks() {
         marksStale = true;
         return false;
     }
+    const groupId = window.currentGroupId;
     const marks = await apiCall(availabilityUrl(), 'GET', null, { silent: true });
-    if (!Array.isArray(marks)) return false;
+    if (groupId !== window.currentGroupId || !Array.isArray(marks)) return false;
 
     window.currentMarks = marks;
     redrawAvailability();
@@ -1864,7 +2168,7 @@ function applyMyMarks(dates, marks) {
 }
 
 // The picture is optimistic: a change shows at once, normalized the same way the server does it,
-// and the server's answer — with real ids — replaces it a moment later. Meanwhile the marks carry
+// and the server's answer – with real ids – replaces it a moment later. Meanwhile the marks carry
 // negative provisional ids and cannot be edited: nothing is stored on the server for them yet.
 let nextProvisionalId = -1;
 const isProvisional = mark => mark.id < 0;
@@ -1917,15 +2221,19 @@ function markToast(type, range, dates) {
 const markChanges = [];
 
 // Sends a change through the queue: requests are serialized so that quick consecutive clicks
-// reach the server in order, and every answer is applied as is — exactly what is stored now.
+// reach the server in order, and every answer is applied as is – exactly what is stored now.
 function queueMarkRequest(send, touchedDates) {
-    const change = { dates: new Set(touchedDates.map(String)), active: true };
+    const path = availabilityUrl();
+    const owner = window.profileId;
+    const change = { path, dates: new Set(touchedDates.map(String)) };
     markChanges.push(change);
 
     markQueue = markQueue.then(async () => {
         pendingMarks++;
         try {
-            const marks = await send();
+            if (!window.token || owner !== window.profileId) return;
+            const marks = await send(path);
+            if (availabilityUrl() !== path || owner !== window.profileId) return;
             if (marks === false) {
                 showToast(getT('toast.markError'), 'error');
                 pendingMarks = 0;        // let the rollback fetch through (see fetchMarks)
@@ -1934,11 +2242,10 @@ function queueMarkRequest(send, touchedDates) {
             }
             // A later queued change covers one of these days too: its answer will describe the day,
             // while this one is already outdated
-            const shadowed = markChanges.some(other => other !== change && other.active
-                && Array.from(other.dates).some(date => change.dates.has(date)));
-            if (!shadowed) applyMyMarks(touchedDates, marks);
+            const newer = markChanges.slice(markChanges.indexOf(change) + 1).filter(next => next.path === path);
+            const current = touchedDates.filter(date => !newer.some(next => next.dates.has(date)));
+            if (current.length) applyMyMarks(current, marks.filter(mark => current.includes(mark.date)));
         } finally {
-            change.active = false;
             markChanges.splice(markChanges.indexOf(change), 1);
             pendingMarks = Math.max(0, pendingMarks - 1);
             if (pendingMarks === 0 && marksStale) {
@@ -1975,7 +2282,7 @@ function setMyMarks(dates, type, range = null, replaceIds = null) {
 
     markToast(type, range, list);
 
-    return queueMarkRequest(() => apiCall(availabilityUrl(), 'PUT', body, { silent: true }), list);
+    return queueMarkRequest(path => apiCall(path, 'PUT', body, { silent: true }), list);
 }
 
 // Erases the brush area from my marks of that type on every listed day: the mark the gesture
@@ -2004,7 +2311,7 @@ function eraseMyMarks(dates, type, range = null) {
         body.endTime = range.end;
     }
 
-    return queueMarkRequest(() => apiCall(availabilityUrl(), 'PUT', body, { silent: true }), list);
+    return queueMarkRequest(path => apiCall(path, 'PUT', body, { silent: true }), list);
 }
 
 // Removes own marks by id, or every own mark on the listed days
@@ -2025,7 +2332,7 @@ function removeMyMarks(ids = [], dates = []) {
     if (dateList.length === 1) showToast(tF('toast.clearedDay', { date: formatDateHuman(dateList[0]) }));
 
     return queueMarkRequest(
-        () => apiCall(availabilityUrl(), 'DELETE', idList.length ? { ids: idList } : { dates: dateList }, { silent: true }),
+        path => apiCall(path, 'DELETE', idList.length ? { ids: idList } : { dates: dateList }, { silent: true }),
         dateList
     );
 }
@@ -2044,7 +2351,7 @@ async function clearAllMyMarks() {
     showToast(getT('settings.marksCleared'), 'success');
 }
 
-// "I'm free on every time I did not mark busy" — affects the group summary, never existing marks
+// "I'm free on every time I did not mark busy" – affects the group summary, never existing marks
 async function setDefaultFree(value) {
     if (!window.currentGroupId) return;
     const me = currentMember();
@@ -2081,7 +2388,7 @@ function updateAvailabilitySummary() {
         if (hasFree || (defaultFree && !hasBusy)) free++;
         if (isAllFree(date)) common++;
     }
-    summary.innerText = tF('summary.text', { free, busy, common });
+    summary.innerText = tF(currentParticipants().length > 1 ? 'summary.text' : 'summary.own', { free, busy, common });
 }
 
 // --- Text for people ---
@@ -2139,6 +2446,8 @@ function initCalendar() {
         firstDay: 1,
         locale: currentLang,
         height: 'auto',
+        fixedWeekCount: false,
+        events: buildCalendarEvents(),
         ...calendarTextOptions(),
 
         selectable: false,          // switched on by the brushes only
@@ -2173,7 +2482,11 @@ function syncToolbarTexts() {
 
     for (const [selector, key] of [['.fc-prev-button', 'cal.prevHint'], ['.fc-next-button', 'cal.nextHint']]) {
         const button = calendarEl.querySelector(selector);
-        if (button && button.title !== getT(key)) button.title = getT(key);
+        if (button) {
+            button.removeAttribute('title');
+            button.setAttribute('aria-label', getT(key));
+            button.dataset.hint = '';
+        }
     }
 }
 
@@ -2256,11 +2569,12 @@ function renderEventContent(arg) {
     const count = props.isMulti ? props.count : (props.note.confirmedProfileNames || []).length;
     const longLabel = getT(props.isMulti ? 'js.events' : 'js.participants');
     const shortLabel = getT(props.isMulti ? 'cal.eventsShort' : 'cal.participantsShort');
+    const title = props.note?.title || '';
     return {
         html: `<div class="fc-event-wrap">
-            <span class="fc-event-badge${isRecurring ? ' fc-event-recurring' : ''}${time ? ' has-time' : ''}" title="${time ? `${esc(time)} · ` : ''}${count} ${esc(longLabel)}">
+            <span class="fc-event-badge${isRecurring ? ' fc-event-recurring' : ''}${time ? ' has-time' : ''}" title="${esc(title)} ${time ? `${esc(time)} · ` : ''}${count} ${esc(longLabel)}">
                 ${isRecurring ? '<span class="rec-glyph" aria-hidden="true">&#x21bb;</span> ' : ''}
-                ${time ? `<strong class="badge-time">${esc(time)}</strong><span class="badge-sep"> · </span>` : ''}<span class="badge-count">${count}</span> <span class="badge-text">${esc(shortLabel)}</span>
+                ${time ? `<strong class="badge-time">${esc(time)}</strong><span class="badge-sep"> · </span>` : ''}${title ? `<span class="badge-title">${esc(title)}</span>` : `<span class="badge-count">${count}</span> <span class="badge-text">${esc(shortLabel)}</span>`}
             </span>
         </div>`
     };
@@ -2285,10 +2599,23 @@ function dayCellClasses(info) {
 // is busy, grey where not everyone has marked. It lives in an element of our own: FullCalendar
 // owns the style attribute of its day cells and rewrites it on every re-render.
 function mountCellBar(cell) {
+    cell.tabIndex = 0;
+    cell.setAttribute('aria-label', formatDateHuman(cell.dataset.date, { day: 'numeric', month: 'long', year: 'numeric' }));
+    cell.onkeydown = event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        const date = cell.dataset.date;
+        if (currentTool !== 'view') {
+            const type = TOOL_TYPE[currentTool];
+            const area = brushArea(type, RANGES.brush);
+            gesture = { date, erase: myMarksOn(date).some(mark => mark.type === type && touchesArea(mark, area)) };
+        }
+        onCalendarDateClick({ dateStr: date });
+    };
     const bar = document.createElement('span');
     bar.className = 'avail-bar';
     bar.setAttribute('aria-hidden', 'true');
-    (cell.querySelector('.fc-daygrid-day-frame') || cell).appendChild(bar);
+    cell.appendChild(bar);
     cell.__availBar = bar;
     applyCellBar(cell);
 }
@@ -2407,7 +2734,8 @@ function fillTimeSelects() {
     const pad = value => String(value).padStart(2, '0');
     document.querySelectorAll('select.time-hour').forEach(select => {
         const hours = Array.from({ length: 24 }, (_, hour) => `<option value="${pad(hour)}">${pad(hour)}</option>`).join('');
-        select.innerHTML = select.dataset.optional ? `<option value="">—</option>${hours}` : hours;
+        const midnight = select.id.endsWith('EndHour') ? '<option value="24">24</option>' : '';
+        select.innerHTML = select.dataset.optional ? `<option value="">–</option>${hours}` : hours + midnight;
     });
     document.querySelectorAll('select.time-minute').forEach(select => {
         select.innerHTML = Array.from({ length: 60 / TIME_MINUTE_STEP }, (_, index) => {
@@ -2420,6 +2748,7 @@ function fillTimeSelects() {
 // "HH:MM", or '' when the hour is not chosen
 function readTime(prefix) {
     const hour = el(`${prefix}Hour`).value;
+    if (hour === '24') return '24:00';
     return hour ? `${hour}:${el(`${prefix}Minute`).value || '00'}` : '';
 }
 
@@ -2435,12 +2764,13 @@ function writeTime(prefix, value) {
 
 function setTimeDisabled(prefix, disabled) {
     el(`${prefix}Hour`).disabled = disabled;
-    el(`${prefix}Minute`).disabled = disabled || !el(`${prefix}Hour`).value;
+    el(`${prefix}Minute`).disabled = disabled || !el(`${prefix}Hour`).value || el(`${prefix}Hour`).value === '24';
 }
 
 function writeRangeForm(scope) {
     const range = RANGES[scope];
     el(`${scope}AllDay`).checked = range.allDay;
+    el(scope + 'StartHour').closest('.range-times').classList.toggle('hidden', range.allDay);
     writeTime(`${scope}Start`, range.start);
     writeTime(`${scope}End`, range.end);
     setTimeDisabled(`${scope}Start`, range.allDay);
@@ -2455,6 +2785,9 @@ function onRangeAllDayChange(scope) {
 }
 
 function onRangeTimeChange(scope) {
+    const midnight = el(scope + 'EndHour').value === '24';
+    el(scope + 'EndMinute').disabled = midnight;
+    if (midnight) el(scope + 'EndMinute').value = '00';
     RANGES[scope].start = readTime(`${scope}Start`) || DEFAULT_RANGE.start;
     RANGES[scope].end = readTime(`${scope}End`) || DEFAULT_RANGE.end;
     if (scope === 'brush') localStorage.setItem('askdate_brush_range', JSON.stringify(RANGES.brush));
@@ -2475,10 +2808,6 @@ function validRange(scope) {
     }
     return range;
 }
-
-fillTimeSelects();
-writeRangeForm('brush');
-writeRangeForm('panel');
 
 // --- Painting with a brush ---
 // FullCalendar reports a mouse click twice (select + dateClick) and a touch tap once (dateClick only).
@@ -2565,28 +2894,17 @@ function notesForDay(dateStr) {
     return window.currentNotes.filter(note => note.date.slice(0, 10) === dateStr);
 }
 
-// Days the arrows step through
-function datesWithEvents() {
-    return [...new Set(window.currentNotes.map(note => note.date.slice(0, 10)))].sort();
-}
+let dayTrigger = null;
 
 function navigateDay(direction) {
-    const dates = datesWithEvents();
-    const index = dates.indexOf(window._currentDayDateStr);
-    const target = index + direction;
-    if (index < 0 || target < 0 || target >= dates.length) return;
-    openDayPanel(dates[target]);
-}
-
-function updateDayNavButtons() {
-    const dates = datesWithEvents();
-    const index = dates.indexOf(window._currentDayDateStr);
-    el('dayNavPrev').style.visibility = index > 0 ? 'visible' : 'hidden';
-    el('dayNavNext').style.visibility = (index >= 0 && index < dates.length - 1) ? 'visible' : 'hidden';
+    if (window._currentDayDateStr) openDayPanel(addDaysIso(window._currentDayDateStr, direction));
 }
 
 function closeDayPanel() {
+    el('dayOverlay').classList.add('hidden');
     el('dayPanel').classList.add('hidden');
+    dayTrigger?.focus({ preventScroll: true });
+    dayTrigger = null;
 }
 
 function isEditingTitle() {
@@ -2608,24 +2926,28 @@ function refreshOpenDayPanel() {
 function openDayPanel(dateStr, noteId = null) {
     const dayNotes = notesForDay(dateStr).sort((a, b) => a.date.localeCompare(b.date));
     if (window._panelDate !== dateStr) {
+        el('dayViewDetails').scrollTop = 0;
         window._panelDate = dateStr;
         cancelMarkEdit(); // an edit never carries over to another day
     }
     window._currentDayDateStr = dateStr;
 
-    el('dayPanel').classList.remove('hidden');
+    if (el('dayPanel').classList.contains('hidden')) {
+        dayTrigger = document.activeElement;
+        el('dayOverlay').classList.remove('hidden');
+        el('dayPanel').classList.remove('hidden');
+        el('dayPanel').querySelector('.close-btn').focus({ preventScroll: true });
+        el('dayViewDetails').scrollTop = 0;
+    }
     el('dayTitle').innerText = formatDateHuman(dateStr, { weekday: 'long', day: 'numeric', month: 'long' });
-    el('dayAddNoteBtn').innerText = getT('day.createEvent');
 
     const list = el('dayEventsList');
     list.innerHTML = '';
-    if (!dayNotes.length) {
-        list.innerHTML = `<li class="day-event-empty">${esc(getT('day.noEvents'))}</li>`;
-    }
+    list.classList.toggle('hidden', dayNotes.length < 2);
     dayNotes.forEach(note => {
         const time = noteTime(note);
         const isRecurring = (note.recurrenceType && note.recurrenceType !== 'none') || note.parentNoteId || note.isVirtual;
-        const label = note.title || `${(note.confirmedProfileNames || []).length} ${getT('js.participants')}`;
+        const label = note.title || getT('js.addTitle');
 
         const li = document.createElement('li');
         li.className = 'list-item day-event-item';
@@ -2634,23 +2956,29 @@ function openDayPanel(dateStr, noteId = null) {
         li.tabIndex = 0;
         li.innerHTML = `<span class="day-event-label">${time ? `<span class="time-chip">${esc(time)}</span> ` : ''}${esc(label)}${isRecurring ? ' <span class="rec-glyph" aria-hidden="true">&#x21bb;</span>' : ''}</span>`;
         li.onclick = () => selectNoteInPanel(note.id);
-        li.onkeydown = event => { if (event.key === 'Enter') selectNoteInPanel(note.id); };
+        li.onkeydown = event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                selectNoteInPanel(note.id);
+            }
+        };
         list.appendChild(li);
     });
 
     // The requested event when it exists on this day, otherwise the first one
     window.selectedNote = (noteId != null && dayNotes.find(note => note.id === noteId)) || dayNotes[0] || null;
-    el('dayPanel').classList.toggle('is-empty', !dayNotes.length);
 
     renderDayAvailability(dateStr);
     renderNoteDetail(window.selectedNote);
     highlightSelectedEvent();
-    updateDayNavButtons();
 }
 
 function highlightSelectedEvent() {
-    document.querySelectorAll('.day-event-item').forEach(li =>
-        li.classList.toggle('day-event-item-active', !!window.selectedNote && li.dataset.noteId == String(window.selectedNote.id)));
+    document.querySelectorAll('.day-event-item').forEach(li => {
+        const selected = li.dataset.noteId === String(window.selectedNote?.id);
+        li.classList.toggle('day-event-item-active', selected);
+        li.setAttribute('aria-pressed', String(selected));
+    });
 }
 
 function selectNoteInPanel(noteId) {
@@ -2729,8 +3057,8 @@ function renderMyMarks(dateStr) {
                 <span class="mark-chip${mark.type === MARK_BUSY ? ' mark-busy' : ' mark-free'}" aria-hidden="true">${mark.type === MARK_BUSY ? ICON_CROSS : ICON_CHECK}</span>
                 <span class="my-mark-text">${esc(markText(mark))}</span>
                 ${isProvisional(mark) ? '' : `<span class="my-mark-tools">
-                    <button type="button" class="btn-link muted" onclick="editMyMark(${mark.id})">${esc(getT('day.editMark'))}</button>
-                    <button type="button" class="btn-link" onclick="removeMyMark(${mark.id})">${esc(getT('day.removeMark'))}</button>
+                    ${actionButton('edit', 'day.editMark', `editMyMark(${mark.id})`)}
+                    ${actionButton('trash', 'day.removeMark', `removeMyMark(${mark.id})`)}
                 </span>`}
             </div>`).join('')
         // "no marks" is only worth a line of its own when others have marked the day; a day without
@@ -2740,6 +3068,11 @@ function renderMyMarks(dateStr) {
 
 // The common free windows, and one line per member with a bar across the day
 function renderGroupAvailability(dateStr) {
+    // When planning alone the marks above already describe the whole group.
+    if (currentParticipants().length < 2) {
+        el('dayGroupAvail').replaceChildren();
+        return;
+    }
     const day = window._avail.days.get(dateStr);
     if (!day) {
         el('dayGroupAvail').innerHTML = `<div class="avail-empty">${esc(getT('day.nobodyMarked'))}</div>`;
@@ -2766,7 +3099,7 @@ function renderGroupAvailability(dateStr) {
 // ============================================================
 // Event detail
 // ============================================================
-// Who is busy at the time of an event — or on its day when the event has no time.
+// Who is busy at the time of an event – or on its day when the event has no time.
 // Shown only when the day carries any marks: otherwise there is nothing to compare with.
 function eventAvailabilityHtml(dateStr, time) {
     if (!window._avail.days.has(dateStr)) return '';
@@ -2807,6 +3140,14 @@ function isSeriesJoined(note) {
 }
 
 function renderNoteDetail(note) {
+    const transfer = el('eventTransfer');
+    if (transfer.dataset.note !== String(note?.id)) {
+        transfer.dataset.note = String(note?.id);
+        el('eventDuration').value = '60';
+        el('transferStatus').textContent = '';
+        el('newCommentText').value = '';
+    }
+    if (note) refreshTransfer();
     el('dayEmpty').classList.toggle('hidden', !!note);
     el('dayEventSection').classList.toggle('hidden', !note);
     el('recurrenceIndicator').classList.add('hidden');
@@ -2830,30 +3171,32 @@ function renderNoteDetail(note) {
 
         el('recurrenceIndicatorText').innerText = getRecurrenceDescription(note) || getT('js.recurrenceInfo');
         el('recurrenceActions').innerHTML =
-            (canDeleteSeries ? `<button type="button" class="btn btn-danger btn-small" onclick="deleteNoteSeries()">${esc(getT('js.deleteSeries'))}</button>` : '') +
-            `<button type="button" class="btn btn-outline btn-small" onclick="toggleConfirmSeries(${parentId}, ${joined})">${esc(getT(joined ? 'js.leaveSeries' : 'js.confirmSeries'))}</button>`;
+            actionButton(joined ? 'personCheck' : 'personPlus', joined ? 'js.leaveSeries' : 'js.confirmSeries',
+                `toggleConfirmSeries(${parentId}, ${joined})`) +
+            (canDeleteSeries ? actionButton('trash', 'js.deleteSeries', 'deleteNoteSeries()') : '');
         el('recurrenceIndicator').classList.remove('hidden');
     }
 
-    const heading = note.title || `${participantCount} ${getT('js.participants')}`;
-    const titleHtml = canEdit
-        ? `<button type="button" id="noteTitleDisplay" class="note-title-display${note.title ? '' : ' is-placeholder'}" title="${esc(getT('js.editTitle'))}" onclick="startEditNoteTitle()">${note.title ? esc(note.title) : esc(getT('js.addTitle'))}</button>
-           <div id="noteTitleEdit" class="hidden note-title-edit">
-               <input type="text" id="noteTitleInput" aria-label="${esc(getT('js.titlePlaceholder'))}" placeholder="${esc(getT('js.titlePlaceholder'))}" value="${esc(note.title || '')}" onkeydown="if (event.key === 'Enter') saveNoteTitle(); else if (event.key === 'Escape') cancelEditNoteTitle()">
-               <button type="button" class="btn btn-small" onclick="saveNoteTitle()">${esc(getT('js.saveTitle'))}</button>
-               <button type="button" class="btn btn-outline btn-small" onclick="cancelEditNoteTitle()">${esc(getT('js.cancel'))}</button>
-           </div>`
-        : `<span class="note-title-display">${esc(heading)}</span>`;
+    const attending = (note.confirmedProfileIds || []).includes(profileId);
+    setActionIcon(el('attendEvent'), attending ? 'personCheck' : 'personPlus',
+        attending ? 'js.convenient' : 'js.markConvenient');
 
+    const heading = esc(note.title || getT('js.addTitle'));
     el('dayActions').innerHTML = `
-        <div class="note-title-area">${titleHtml}</div>
-        ${eventAvailabilityHtml(window._currentDayDateStr, noteTime(note))}
-        <div class="flex-row mb-var">
-            <button type="button" class="btn btn-outline btn-small" onclick="toggleConfirmNote(${note.id}, ${(note.confirmedProfileIds || []).includes(profileId)})">
-                ${esc((note.confirmedProfileIds || []).includes(profileId) ? getT('js.convenient') : getT('js.markConvenient'))}
-            </button>
-            ${isStandalone && canEdit ? `<button type="button" class="btn btn-danger btn-small" onclick="deleteNote(${note.id})">${esc(getT('js.deleteNote'))}</button>` : ''}
-        </div>`;
+        <div id="noteTitleDisplay" class="section-heading">
+            <h4>${heading}</h4>
+            <div class="note-actions">
+                ${canEdit ? actionButton('edit', 'js.editTitle', 'startEditNoteTitle()') : ''}
+                ${actionButton('copy', 'day.copyEvent', 'copySelectedEvent()')}
+                ${isStandalone && canEdit ? actionButton('trash', 'js.deleteNote', `deleteNote(${note.id})`) : ''}
+            </div>
+        </div>
+        ${canEdit ? `<div id="noteTitleEdit" class="hidden note-title-edit">
+            <input type="text" id="noteTitleInput" aria-label="${esc(getT('js.titlePlaceholder'))}" placeholder="${esc(getT('js.titlePlaceholder'))}" value="${esc(note.title || '')}" onkeydown="if (event.key === 'Enter') saveNoteTitle(); else if (event.key === 'Escape') {event.preventDefault(); cancelEditNoteTitle()}">
+            ${actionButton('check', 'js.saveTitle', 'saveNoteTitle()')}
+            ${actionButton('close', 'js.cancel', 'cancelEditNoteTitle()')}
+        </div>` : ''}
+        ${eventAvailabilityHtml(window._currentDayDateStr, noteTime(note))}`;
 
     const list = el('dayParticipantsList');
     if (!participantCount) {
@@ -2873,6 +3216,11 @@ function renderNoteDetail(note) {
 }
 
 // --- Event actions ---
+function toggleSelectedNote() {
+    const note = window.selectedNote;
+    if (note) return toggleConfirmNote(note.id, (note.confirmedProfileIds || []).includes(Number(window.profileId)));
+}
+
 async function toggleConfirmNote(id, isConfirmed) {
     if (!window.currentGroupId) return;
     const ok = await apiCall(`/groups/${window.currentGroupId}/notes/${id}/confirm`, isConfirmed ? 'DELETE' : 'POST');
@@ -2921,6 +3269,7 @@ function startEditNoteTitle() {
 function cancelEditNoteTitle() {
     el('noteTitleEdit').classList.add('hidden');
     el('noteTitleDisplay').classList.remove('hidden');
+    el('noteTitleDisplay').querySelector('[data-icon="edit"]')?.focus();
 }
 
 async function saveNoteTitle() {
@@ -2971,23 +3320,30 @@ function onRecurrenceEndTypeChange() {
 function createNoteForDate(dateStr) {
     if (!window.currentGroupId || !dateStr) return;
 
-    window.pendingNoteDate = dateStr;
+    el('recDate').value = dateStr;
     resetRecurrenceForm();
 
-    // Pre-select the weekday of the clicked day for weekly repeats
-    const isoDay = new Date(dateStr + 'T00:00:00Z').getUTCDay() || 7;
-    el('recDay' + isoDay).checked = true;
-
+    onEventDateChange();
     openModal('recurrenceModal');
+    el('recNoteTitle').focus();
+}
+
+function onEventDateChange() {
+    const date = el('recDate').value;
+    if (!date) return;
+    el('recEndDate').min = date;
+    const isoDay = new Date(date + 'T00:00:00Z').getUTCDay() || 7;
+    document.querySelectorAll('.rec-day-cb').forEach(box => { box.checked = Number(box.value) === isoDay; });
 }
 
 async function applyRecurrenceAndCreate() {
-    if (!window.currentGroupId || !window.pendingNoteDate) return;
-
-    const dateStr = window.pendingNoteDate;
+    if (!window.currentGroupId || el('submitEvent').disabled) return;
+    const dateStr = el('recDate').value;
+    if (!dateStr || (el('recType').value !== 'none' && (!el('recInterval').checkValidity() || !el('recInterval').value)))
+        return showToast(getT('rec.invalid'), 'error');
     const time = readTime('recNoteTime'); // "HH:MM" or ""
     // The time is a wall-clock time: it is stored as-is and shown as-is to everyone
-    const body = { date: `${dateStr}T${time ? `${time}:00` : '00:00:00'}Z` };
+    const body = { date: `${dateStr}T${time ? `${time}:00` : '00:00:00'}Z`, isAllDay: !time };
 
     const title = el('recNoteTitle').value.trim();
     if (title) body.title = title;
@@ -3007,17 +3363,22 @@ async function applyRecurrenceAndCreate() {
         if (endType === 'date') {
             const endDate = el('recEndDate').value;
             if (!endDate) return appAlert(getT('rec.endDateRequired'));
+            if (endDate < dateStr) return appAlert(getT('rec.invalid'));
             body.recurrenceEndDate = `${endDate}T23:59:59Z`;
         } else if (endType === 'count') {
-            body.recurrenceCount = parseInt(el('recEndCount').value, 10) || 4;
+            if (!el('recEndCount').checkValidity() || !el('recEndCount').value) return appAlert(getT('rec.invalid'));
+            body.recurrenceCount = Number(el('recEndCount').value);
         }
     }
 
+    el('submitEvent').disabled = true;
     const ok = await apiCall(`/groups/${window.currentGroupId}/notes`, 'POST', body);
+    el('submitEvent').disabled = false;
     if (ok === false) return;
 
     closeAllModals();
     await fetchNotes();
+    window.appCalendar?.gotoDate(dateStr);
     openDayPanel(dateStr, ok.id);
 }
 
@@ -3093,18 +3454,18 @@ function renderComments(noteId, comments) {
                         <span class="comment-date">${esc(created)}${edited ? ` ${esc(getT('js.edited'))}` : ''}</span>
                     </div>
                     <div class="comment-tools">
-                        ${isAuthor ? `<button type="button" class="btn-link muted" onclick="startEditComment(${comment.id})">${esc(getT('js.edit'))}</button>` : ''}
-                        ${canDelete ? `<button type="button" class="btn-link" onclick="deleteComment(${noteId}, ${comment.id})">${esc(getT('js.remove'))}</button>` : ''}
+                        ${isAuthor ? actionButton('edit', 'js.edit', `startEditComment(${comment.id})`) : ''}
+                        ${canDelete ? actionButton('trash', 'js.deleteComment', `deleteComment(${noteId}, ${comment.id})`) : ''}
                     </div>
                 </div>
                 <div class="comment-text">${esc(comment.content)}</div>
             </div>
             <div id="commentEdit_${comment.id}" class="hidden comment-edit">
                 <input type="text" id="editInput_${comment.id}" aria-label="${esc(getT('js.edit'))}" value="${esc(comment.content)}"
-                       onkeydown="if (event.key === 'Enter') saveComment(${noteId}, ${comment.id}); else if (event.key === 'Escape') cancelEditComment(${comment.id})">
+                       onkeydown="if (event.key === 'Enter') saveComment(${noteId}, ${comment.id}); else if (event.key === 'Escape') {event.preventDefault(); cancelEditComment(${comment.id})}">
                 <div class="flex-row">
-                    <button type="button" class="btn btn-small" onclick="saveComment(${noteId}, ${comment.id})">${esc(getT('js.save'))}</button>
-                    <button type="button" class="btn btn-outline btn-small" onclick="cancelEditComment(${comment.id})">${esc(getT('js.cancel'))}</button>
+                    ${actionButton('check', 'js.save', `saveComment(${noteId}, ${comment.id})`)}
+                    ${actionButton('close', 'js.cancel', `cancelEditComment(${comment.id})`)}
                 </div>
             </div>`;
         container.appendChild(div);
@@ -3122,6 +3483,7 @@ function startEditComment(id) {
 function cancelEditComment(id) {
     el(`commentEdit_${id}`).classList.add('hidden');
     el(`commentView_${id}`).classList.remove('hidden');
+    el(`commentView_${id}`).querySelector('[data-icon="edit"]')?.focus();
 }
 
 async function saveComment(noteId, id) {
@@ -3157,8 +3519,17 @@ async function deleteComment(noteId, commentId) {
 }
 
 // ============================================================
-// Copy day as text
+// Copy the selected event or a summary of the entire day
 // ============================================================
+async function copySelectedEvent() {
+    const note = window.selectedNote;
+    if (!note) return;
+    const date = formatDateHuman(note.date.slice(0, 10), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const text = `${note.title || getT('calendar.noTitle')}\n${date} · ${noteTime(note) || getT('range.allDay')}`;
+    const ok = await copyText(text);
+    showToast(ok ? getT('day.eventCopied') : getT('js.clipboardError'), ok ? 'success' : 'error');
+}
+
 async function copyDaySummary() {
     const dateStr = window._currentDayDateStr;
     if (!dateStr) return;
@@ -3182,7 +3553,7 @@ async function copyDaySummary() {
     dayNotes.forEach(note => {
         const time = noteTime(note);
         const title = note.title || `${(note.confirmedProfileNames || []).length} ${getT('js.participants')}`;
-        lines.push(`• ${title}${time ? ` (${time})` : ''} — ${(note.confirmedProfileNames || []).length} ${getT('js.participants')}`);
+        lines.push(`• ${title}${time ? ` (${time})` : ''} – ${(note.confirmedProfileNames || []).length} ${getT('js.participants')}`);
     });
     if (!dayNotes.length) lines.push(getT('day.noEvents'));
 
@@ -3213,10 +3584,10 @@ function openStatsModal() {
         [getT('stats.members'), currentParticipants().length],
         [getT('stats.total'), notes.length],
         [getT('stats.upcoming'), notes.filter(note => note.date.slice(0, 10) >= today).length],
-        [getT('stats.participation'), notes.length ? `${Math.round((myConfirmed / notes.length) * 100)}%` : '—'],
+        [getT('stats.participation'), notes.length ? `${Math.round((myConfirmed / notes.length) * 100)}%` : '–'],
         [getT('stats.myMarks'), tF('stats.myMarksValue', { free: myMarkedDays(MARK_FREE), busy: myMarkedDays(MARK_BUSY) })],
         [getT('stats.commonDays'), Array.from(window._avail.days.keys()).filter(isAllFree).length],
-        [getT('stats.topParticipant'), top ? `${top[0]} (${top[1]})` : '—']
+        [getT('stats.topParticipant'), top ? `${top[0]} (${top[1]})` : '–']
     ];
 
     el('statsContent').innerHTML = rows.map(([label, value]) =>
@@ -3227,47 +3598,89 @@ function openStatsModal() {
 // ============================================================
 // iCal export
 // ============================================================
-function icalEscape(text) {
-    return String(text || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-}
-
 function exportIcal() {
     const notes = window.currentNotes.slice().sort((a, b) => a.date.localeCompare(b.date));
     if (!notes.length) return showToast(getT('js.noEvents'));
-
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AskDate//AskDate 2.2//RU', 'CALSCALE:GREGORIAN'];
-
-    notes.forEach(note => {
-        const date = note.date.slice(0, 10);
-        const compact = date.replace(/-/g, '');
-        const time = noteTime(note);
-
-        lines.push('BEGIN:VEVENT', `UID:askdate-${note.id}-${date}@askdate`, `DTSTAMP:${stamp}`);
-        if (time) {
-            // Floating local time: the app stores wall-clock times, not instants
-            lines.push(`DTSTART:${compact}T${time.replace(':', '')}00`);
-        } else {
-            lines.push(`DTSTART;VALUE=DATE:${compact}`, `DTEND;VALUE=DATE:${addDaysIso(date, 1).replace(/-/g, '')}`);
-        }
-        lines.push(`SUMMARY:${icalEscape(note.title || 'AskDate')}`);
-        if ((note.confirmedProfileNames || []).length) {
-            lines.push(`DESCRIPTION:${icalEscape(note.confirmedProfileNames.join(', '))}`);
-        }
-        lines.push('END:VEVENT');
-    });
-    lines.push('END:VCALENDAR');
-
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `askdate-${((window.currentGroup && window.currentGroup.name) || 'calendar').replace(/[^\wа-яё\- ]+/gi, '_')}.ics`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    CalendarExport.download(notes, window.currentGroup.name, 60, true);
     showToast(getT('js.exportDone'), 'success');
+}
+
+function downloadEvent() {
+    const note = window.selectedNote;
+    if (!note) return;
+    CalendarExport.download([note], note.title || note.date.slice(0, 10), Number(el('eventDuration').value));
+    showToast(getT('js.exportDone'), 'success');
+}
+
+// MCP grants always belong to the current membership.
+function agentUrl() {
+    return '/groups/' + window.currentGroupId + '/agent-keys';
+}
+
+function openAgentModal() {
+    if (!window.currentGroup) return;
+    hideAgentKey();
+    el('agentScope').textContent = tF('agent.scope', { group: window.currentGroup.name });
+    el('agentUrl').value = location.origin + '/mcp';
+    el('agentForm').reset();
+    el('agentKeys').replaceChildren();
+    openModal('agentModal');
+    refreshAgentKeys();
+}
+
+function hideAgentKey() {
+    el('agentToken').value = '';
+    el('agentSecret').classList.add('hidden');
+    el('agentForm').classList.remove('hidden');
+}
+
+async function copyAgentValue(id) {
+    if (await copyText(el(id).value)) showToast(getT(id === 'agentToken' ? 'agent.copied' : 'js.linkCopied'), 'success');
+    else {
+        el(id).select();
+        showToast(getT('js.clipboardError'), 'error');
+    }
+}
+
+async function refreshAgentKeys() {
+    const path = agentUrl();
+    const keys = await apiCall(path);
+    if (!Array.isArray(keys) || path !== agentUrl()) return;
+    el('agentKeys').replaceChildren(...keys.map(key => {
+        const row = document.createElement('li');
+        row.innerHTML = `<div>${esc(key.name)}<div class="text-small">${esc(tF('agent.until', {
+            date: new Date(key.expiresAt).toLocaleString(dateLocale(), {dateStyle:'medium', timeStyle:'short'})
+        }))}</div></div>`;
+        const revoke = document.createElement('button');
+        revoke.type = 'button';
+        setActionIcon(revoke, 'revoke', 'agent.revoke');
+        revoke.onclick = async () => {
+            if (!await appConfirm(tF('agent.confirm', { name: key.name }))) return;
+            if (await apiCall(path + '/' + key.id, 'DELETE')) {
+                hideAgentKey();
+                row.remove();
+            }
+        };
+        row.append(revoke);
+        return row;
+    }));
+}
+
+async function issueAgentKey() {
+    const name = el('agentName').value.trim();
+    const button = el('agentForm').querySelector('button');
+    if (!name || button.disabled) return;
+    const path = agentUrl();
+    button.disabled = true;
+    const data = await apiCall(path, 'POST', { name, days: Number(el('agentDays').value) });
+    button.disabled = false;
+    if (!data || path !== agentUrl() || el('agentModal').classList.contains('hidden')) return;
+    el('agentToken').value = data.token;
+    el('agentForm').classList.add('hidden');
+    el('agentSecret').classList.remove('hidden');
+    el('agentToken').select();
+    el('agentName').value = '';
+    await refreshAgentKeys();
 }
 
 // ============================================================
@@ -3299,9 +3712,10 @@ async function toggleNotifications() {
 
 function updateNotifyButton() {
     el('notifyToggleBtn').classList.toggle('toggled', notificationsEnabled());
+    el('notifyToggleBtn').setAttribute('aria-pressed', String(notificationsEnabled()));
 }
 
-// Shown only while the tab is in the background — in the foreground the page already shows the change
+// Shown only while the tab is in the background – in the foreground the page already shows the change
 function realtimeNotify(body) {
     if (!notificationsEnabled() || document.visibilityState === 'visible') return;
     try {
@@ -3361,7 +3775,7 @@ function ensureRealtime() {
 
     connection.on('participantsChanged', () => {
         realtimeNotify(getT('notif.groupChanged'));
-        // Only the opened group depends on participants — the sidebar list does not, so it is not touched
+        // Only the opened group depends on participants – the sidebar list does not, so it is not touched
         scheduleRefresh('group', refreshCurrentGroup);
     });
 
@@ -3477,28 +3891,43 @@ function scheduleFallbackPoll() {
 // ============================================================
 function setupKeyboardShortcuts() {
     document.addEventListener('keydown', event => {
-        if (!el('customDialogOverlay').classList.contains('hidden')) return; // the dialog handles its own Esc
+        const prompt = !el('customDialogOverlay').classList.contains('hidden');
+        const modal = document.querySelector('.modal:not(.hidden)');
+        const day = !el('dayPanel').classList.contains('hidden');
+        const dialog = prompt ? el('customDialogBox') : modal || (day && el('dayPanel'));
+        if (dialog && event.key === 'Tab') {
+            const focusable = Array.from(dialog.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary, a[href], [tabindex="0"]'))
+                .filter(node => node.getClientRects().length);
+            const first = focusable[0];
+            const last = focusable.at(-1);
+            if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)
+                || !dialog.contains(document.activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first)?.focus();
+            }
+        }
+        if (prompt || event.defaultPrevented) return;
+        if (event.key === 'Escape') {
+            if (modal) { closeAllModals(); return; }
+            if (day) { closeDayPanel(); return; }
+            if (currentTool !== 'view') { setTool('view'); return; }
+            toggleMobileMenuIfOpen();
+            return;
+        }
+        if (modal) return;
 
         const target = event.target;
         const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
         if (['input', 'textarea', 'select'].includes(tag) || (target && target.isContentEditable)) return;
         if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-        if (event.key === 'Escape') {
-            if (!el('appOverlay').classList.contains('hidden')) { closeAllModals(); return; }
-            if (currentTool !== 'view') { setTool('view'); return; }
-            if (!el('dayPanel').classList.contains('hidden')) { closeDayPanel(); return; }
-            toggleMobileMenuIfOpen();
-            return;
-        }
-
-        if (!window.token || !window.currentGroupId || window._activeTab !== 'calendar') return;
+        if (!window.token || !window.currentGroupId || (!day && window._activeTab !== 'calendar')) return;
 
         const panelOpen = !el('dayPanel').classList.contains('hidden');
         switch (event.key.toLowerCase()) {
             case 'arrowleft': if (panelOpen) navigateDay(-1); break;
             case 'arrowright': if (panelOpen) navigateDay(1); break;
-            case 'n': createNoteForDate(todayStr()); break;
+            case 'n': createNoteForDate(day ? window._currentDayDateStr : todayStr()); break;
             case 't': if (window.appCalendar) window.appCalendar.today(); break;
             case '1': setTool('view'); break;
             case '2': setTool('free'); break;
@@ -3525,74 +3954,80 @@ async function openProfileModal() {
 
     el('profFirstName').value = profile.firstName || '';
     el('profLastName').value = profile.lastName || '';
-    el('profNewPassword').value = '';
+    el('passwordSection').open = false;
+    resetPasswordVisibility(el('passwordForm'));
+    el('passwordForm').reset();
+    el('profileModal').querySelectorAll('.form-error').forEach(node => { node.textContent = ''; });
     window.currentUserId = profile.userId;
 
     const me = await usersApi('/User/me', 'GET', null, { silent: true });
+    if (!window.token) return;
     const email = (me && me.email) || window.currentUserEmail || jwtEmail();
-    el('profLogin').innerText = email || '—';
-    el('profRoleBadge').classList.toggle('hidden', !(me && me.role === 'Administrator'));
+    el('profLogin').innerText = email || '–';
+    if (me) window.currentUserRole = me.role;
+    updateAdminVisibility();
+    el('profRoleBadge').classList.toggle('hidden', !isAdminUser());
+    el('disconnectCalendar').classList.toggle('hidden', !hasCalendarSession());
 
     openModal('profileModal');
 }
 
-// A password change revokes the refresh token, so the session is renewed with the new password right away
-async function renewSessionWithPassword(newPassword) {
-    const email = window.currentUserEmail || jwtEmail();
-    if (!email) return;
-
-    try {
-        const res = await fetch(`${USERS_API_URL}/User/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password: newPassword })
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        window.token = data.token;
-        window.refreshToken = data.refreshToken;
-        localStorage.setItem('askdate_token', data.token);
-        localStorage.setItem('askdate_refresh_token', data.refreshToken);
-    } catch (e) {
-        console.error('Login after password change failed:', e);
-    }
+function saveProfile() {
+    return submitForm('profileForm', async () => {
+        const firstName = el('profFirstName').value.trim();
+        const lastName = el('profLastName').value.trim();
+        if (!firstName) return getT('js.profReq');
+        const saved = await usersApi('/Profile/' + window.profileId, 'PUT', { firstName, lastName }, { silent: true });
+        if (!saved) return getT('js.profFail');
+        closeAllModals();
+        await Promise.all([fetchCurrentUserName(), refreshCurrentGroup(), fetchNotes()]);
+        showToast(getT('js.profUpdated'), 'success');
+    });
 }
 
-async function saveProfile() {
-    const firstName = el('profFirstName').value.trim();
-    const lastName = el('profLastName').value.trim();
-    const newPassword = el('profNewPassword').value;
-    if (!firstName || !lastName) return appAlert(getT('js.profReq'));
-
-    const saved = await usersApi(`/Profile/${window.profileId}`, 'PUT', { firstName, lastName, currentAvatar: '', status: 1 });
-    if (saved === null) return appAlert(getT('js.profFail'));
-
-    if (newPassword) {
-        const changed = window.currentUserId
-            ? await usersApi(`/User/update?userId=${window.currentUserId}`, 'PUT', { password: newPassword, phoneNumber: '' })
-            : null;
-        if (changed === null) return appAlert(getT('js.profFail'));
-        await renewSessionWithPassword(newPassword);
-    }
-
-    closeAllModals();
-    await fetchCurrentUserName();
-    showToast(getT('js.profUpdated'), 'success');
+function changePassword() {
+    return submitForm('passwordForm', async () => {
+        const currentPassword = el('profCurrentPassword').value;
+        const password = el('profNewPassword').value;
+        if (!password.trim() || password.length < 8) return getT('auth.min');
+        if (password !== el('profConfirmPassword').value) return getT('js.passwordMismatch');
+        const updated = await usersApi('/User/update?userId=' + window.currentUserId, 'PUT',
+            { password, currentPassword }, { silent: true });
+        if (!updated) return getT(window._lastApiStatus === 403 ? 'auth.invalidCurrent' : 'js.profFail');
+        closeAllModals();
+        // The password change invalidates the old refresh token.
+        try {
+            const response = await authRequest('/User/login', { email: window.currentUserEmail || jwtEmail(), password });
+            if (!response.ok) throw new Error();
+            const session = await response.json();
+            window.token = session.token;
+            window.refreshToken = session.refreshToken;
+            localStorage.setItem('askdate_token', session.token);
+            localStorage.setItem('askdate_refresh_token', session.refreshToken);
+        } catch {
+            forceLogout(true);
+        }
+        showToast(getT('auth.changed'), 'success');
+    });
 }
 
 // ============================================================
 // Admin panel
 // ============================================================
+let adminUsers = [];
+
 async function openAdminModal() {
+    if (!isAdminUser()) return;
+    el('adminSearch').value = '';
+    el('adminRole').value = '';
     openModal('adminModal');
     await refreshAdminUsers();
 }
 
-function adminButton(label, className, onClick) {
+function adminButton(icon, key, onClick) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = className;
-    button.innerText = label;
+    setActionIcon(button, icon, key);
     button.onclick = onClick;
     return button;
 }
@@ -3601,23 +4036,46 @@ async function refreshAdminUsers() {
     const container = el('adminUsersList');
     container.innerHTML = '<div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div>';
 
-    const users = await usersApi('/User/all');
+    el('adminCount').textContent = '';
+    const users = await usersApi('/User/all', 'GET', null, { silent: true });
+    if (!window.token || el('adminModal').classList.contains('hidden')) return;
     if (!Array.isArray(users)) {
-        container.innerHTML = '';
+        adminUsers = null;
+        if (window._lastApiStatus === 403) {
+            window.currentUserRole = 'User';
+            updateAdminVisibility();
+            closeAllModals();
+            return showToast(getT('admin.noAccess'), 'error');
+        }
+        return renderAdminUsers();
+    }
+    adminUsers = users;
+    renderAdminUsers();
+}
+
+function renderAdminUsers() {
+    const container = el('adminUsersList');
+    if (adminUsers === null) {
+        el('adminCount').textContent = getT('admin.loadError');
+        container.replaceChildren(adminButton('retry', 'common.retry', refreshAdminUsers));
         return;
     }
+    const query = el('adminSearch').value.trim().toLowerCase();
+    const role = el('adminRole').value;
+    const users = adminUsers.filter(user => (!role || role === user.role)
+        && (!query || user.email.toLowerCase().includes(query) || String(user.id) === query.replace(/^#/, '')));
+    el('adminCount').textContent = tF('admin.count', { n: users.length, total: adminUsers.length });
     if (!users.length) {
-        container.innerHTML = `<div class="upcoming-empty">${esc(getT('admin.empty'))}</div>`;
+        container.textContent = getT('admin.empty');
         return;
     }
 
     const myId = String(jwtUserId(parseJwt(window.token)) || '');
-    const myEmail = String(window.currentUserEmail || '').toLowerCase();
     const rows = document.createDocumentFragment();
 
     users.forEach(user => {
         const isAdmin = user.role === 'Administrator';
-        const isSelf = String(user.id) === myId || (myEmail && String(user.email).toLowerCase() === myEmail);
+        const isSelf = String(user.id) === myId;
 
         const row = document.createElement('div');
         row.className = 'admin-user-row';
@@ -3626,23 +4084,19 @@ async function refreshAdminUsers() {
                 <div class="admin-user-email">${esc(user.email)}</div>
                 <div class="admin-user-meta">#${esc(user.id)} · ${esc(getT(user.verified ? 'admin.verified' : 'admin.notVerified'))} · ${esc(getT('admin.created'))} ${esc(new Date(user.created).toLocaleDateString(dateLocale()))}</div>
             </div>
-            <span class="role-badge${isAdmin ? ' role-admin' : ''}">${isAdmin ? 'admin' : 'user'}</span>
+            <span class="role-badge${isAdmin ? ' role-admin' : ''}">${esc(getT(isAdmin ? 'role.admin' : 'role.user'))}</span>
             <div class="admin-actions"></div>`;
 
         const actions = row.querySelector('.admin-actions');
-        const roleButton = adminButton(getT(isAdmin ? 'admin.removeAdmin' : 'admin.makeAdmin'), 'btn btn-outline btn-small', () => adminSetRole(user.id, user.email, isAdmin));
-        const deleteButton = adminButton(getT('admin.delete'), 'btn btn-danger btn-small', () => adminDeleteUser(user.id, user.email));
         if (isSelf) {
-            roleButton.disabled = true;
-            roleButton.title = getT('admin.selfRole');
-            deleteButton.disabled = true;
-            deleteButton.title = getT('admin.selfDelete');
+            actions.textContent = getT('js.you');
+        } else {
+            actions.append(
+                adminButton('key', 'admin.reset', () => adminResetPassword(user.id, user.email)),
+                adminButton(isAdmin ? 'shieldMinus' : 'shieldPlus', isAdmin ? 'admin.removeAdmin' : 'admin.makeAdmin', () => adminSetRole(user.id, user.email, isAdmin)),
+                adminButton('trash', 'admin.delete', () => adminDeleteUser(user.id, user.email))
+            );
         }
-        actions.append(
-            adminButton(getT('admin.reset'), 'btn btn-outline btn-small', () => adminResetPassword(user.id, user.email)),
-            roleButton,
-            deleteButton
-        );
         rows.appendChild(row);
     });
 
@@ -3650,7 +4104,7 @@ async function refreshAdminUsers() {
 }
 
 async function adminResetPassword(userId, email) {
-    if (!await appConfirm(`${getT('admin.reset')} — ${email}?`)) return;
+    if (!await appConfirm(`${getT('admin.reset')} – ${email}?`)) return;
 
     const result = await usersApi(`/User/${userId}/reset-password`, 'PUT', {});
     if (!result) return;
@@ -3665,6 +4119,7 @@ async function adminSetRole(userId, email, isAdminNow) {
 
     const ok = await usersApi(`/User/${userId}/role`, 'PUT', { role: isAdminNow ? 'User' : 'Administrator' });
     if (ok === null) return;
+    showToast(getT('admin.done'), 'success');
     refreshAdminUsers();
 }
 

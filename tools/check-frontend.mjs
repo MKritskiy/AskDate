@@ -3,9 +3,12 @@
 // 3) every id passed to el('...') exists in index.html or is created by the JS itself
 // 4) functions called from inline handlers exist   5) no emoji characters
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const root = new URL('../Web/wwwroot/', import.meta.url);
-const js = readFileSync(new URL('app.js', root), 'utf8');
+const script = file => readFileSync(new URL(file, root), 'utf8').replaceAll('\r\n', '\n');
+const icons = script('icons.js');
+const js = [script('app.js'), script('calendar-export.js'), icons].join('\n');
 const html = readFileSync(new URL('index.html', root), 'utf8');
 const css = readFileSync(new URL('style.css', root), 'utf8');
 
@@ -16,9 +19,9 @@ const uniq = list => Array.from(new Set(list));
 // --- 1. JS parses (import would also run the file; a Function body only compiles it) ---
 try {
     new Function(js);
-    console.log('OK    app.js parses');
+    console.log('OK    frontend scripts parse');
 } catch (error) {
-    fail('app.js does not parse: ' + error.message);
+    fail('frontend script does not parse: ' + error.message);
 }
 
 // --- 2. i18n ---
@@ -36,7 +39,7 @@ if (missingInRu.length) fail('keys missing in ru: ' + missingInRu.join(', '));
 console.log(`OK    i18n tables have the same ${ruKeys.length} keys in ru and en`);
 
 const usedInJs = uniq([
-    ...Array.from(js.matchAll(/\bgetT\(\s*'([a-zA-Z0-9.]+)'/g), match => match[1]),
+    ...Array.from((js + "\n" + html).matchAll(/\bgetT\(\s*'([a-zA-Z0-9.]+)'/g), match => match[1]),
     ...Array.from(js.matchAll(/\btF\(\s*'([a-zA-Z0-9.]+)'/g), match => match[1]),
     // any other dotted string literal outside the translation tables (ternaries such as getT(ok ? 'a.on' : 'a.off'))
     ...Array.from(js.slice(js.indexOf('// i18n')).matchAll(/'([a-z]+\.[a-zA-Z0-9]+)'/g), match => match[1]).filter(key => key !== 'favicon.svg')
@@ -68,10 +71,29 @@ if (duplicates.length) fail('duplicate ids in index.html: ' + uniq(duplicates).j
 // --- 4. inline handlers ---
 const exported = new Set(Array.from(js.slice(js.indexOf('Object.assign(window, {')).matchAll(/\b([a-zA-Z]+)[,:\s]/g), match => match[1]));
 const globals = new Set([...Array.from(js.matchAll(/^(?:async )?function ([a-zA-Z0-9_]+)/gm), match => match[1]), ...exported]);
-const htmlCalls = uniq(Array.from(html.matchAll(/on(?:click|keydown|change|input)="([a-zA-Z0-9_]+)\(/g), match => match[1]));
+const htmlCalls = uniq(Array.from(html.matchAll(/on(?:click|keydown|change|input|submit)="([a-zA-Z0-9_]+)\(/g), match => match[1]));
 const unknown = htmlCalls.filter(name => !globals.has(name));
 if (unknown.length) fail('inline handlers call unknown functions: ' + unknown.join(', '));
 if (!unknown.length) console.log(`OK    all ${htmlCalls.length} functions used by inline handlers exist`);
+
+// Each icon action needs an accessible name, which also supplies the tooltip text.
+const iconControls = Array.from(html.matchAll(/<(?:button|a)\b[^>]*\bdata-icon="([^"]+)"[^>]*>/g));
+const renderIcon = runInNewContext(icons + '\nactionIcon');
+const iconNames = new Set(iconControls.map(([, icon]) => icon));
+// Check the icon argument in JS too, including both choices in conditional expressions.
+const calls = /\b(?:actionButton\(|adminButton\(|setActionIcon\([^,\n]+,)([^,\n]+),/g;
+for (const [, argument] of js.matchAll(calls)) {
+    for (const [, icon] of argument.matchAll(/'(\w+)'/g)) iconNames.add(icon);
+}
+for (const name of iconNames) {
+    const svg = renderIcon(name);
+    if (!svg.includes('aria-hidden="true"') || svg.includes('undefined')) fail('missing or invalid icon: ' + name);
+}
+for (const [tag, icon] of iconControls) {
+    if (!tag.includes('data-aria-i18n=') || tag.includes('data-i18n=')) fail('missing or overwritten action label: ' + icon);
+}
+if (!html.includes('id="actionHint" role="tooltip"')) fail('missing action tooltip');
+console.log(`OK    checked ${iconNames.size} icons and all ${iconControls.length} static action labels`);
 
 // --- 5. no emoji ---
 const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}\u{FE0F}]/u;

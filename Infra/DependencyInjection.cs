@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<IParticipantRepository, ParticipantRepo>();
         services.AddScoped<INoteConfirmationRepository, NoteConfirmationRepo>();
         services.AddScoped<IAvailabilityMarkRepository, AvailabilityMarkRepo>();
+        services.AddScoped<IAgentAccess, Services.AgentAccess>();
         services.AddHttpClient<IProfileApiClient, AskDate.Infra.Services.ProfileApiClient>();
 
         services.AddScoped<IGroupService, GroupService>();

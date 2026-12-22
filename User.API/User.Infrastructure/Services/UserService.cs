@@ -56,8 +56,7 @@ namespace Users.Infrastructure.Services
             if (user.Email == null || user.Password == null) throw new InvalidOperationException("Incorrect User Data");
 
             // The very first registered user becomes the system administrator
-            var existing = await _userRepository.Get();
-            if (!existing.Any())
+            if (!await _userRepository.HasUsersAsync())
             {
                 user.Role = Roles.Administrator;
             }
@@ -101,21 +100,34 @@ namespace Users.Infrastructure.Services
             });
         }
 
-        public async Task Register(RegDto regDto)
+        public async Task<AfterAuthDto?> Register(RegDto regDto)
         {
             if (string.IsNullOrWhiteSpace(regDto.Email) || string.IsNullOrWhiteSpace(regDto.Password))
                 throw new InvalidOperationException("Email и пароль обязательны");
             if (regDto.Password != regDto.ConfirmPassword)
                 throw new InvalidOperationException("Пароли не совпадают");
 
-            User user = new User() { Email = regDto.Email, Password = regDto.Password };
-            using (var scope = General.Helpers.CreateTransactionScope())
+            var firstName = regDto.FirstName?.Trim();
+            if (firstName is "" || (firstName == null && regDto.LastName != null))
+                throw new InvalidOperationException("First name is required.");
+
+            var user = new User { Email = regDto.Email.Trim().ToLowerInvariant(), Password = regDto.Password };
+            using var scope = General.Helpers.CreateTransactionScope();
+            await _userRepository.LockRegistrationAsync();
+            await ValidateEmail(user.Email);
+            int id = await CreateUser(user);
+            AfterAuthDto? session = null;
+            // Clients with just email/password still create their profile separately.
+            if (firstName != null)
             {
-                await ValidateEmail(user.Email);
-                int id = await CreateUser(user);
-                // await GenerateAndSendConfiramtionCode(regDto.Email);
-                scope.Complete();
+                await _profileRepository.AddAsync(new Profile
+                {
+                    UserId = id, FirstName = firstName, LastName = regDto.LastName?.Trim() ?? "", Status = 1
+                });
+                session = await IssueTokensAsync(user);
             }
+            scope.Complete();
+            return session;
         }
 
         public async Task<AfterAuthDto> ConfirmEmail(string email, string code)
@@ -135,24 +147,25 @@ namespace Users.Infrastructure.Services
         public async Task ValidateEmail(string email)
         {
             var user = await _userRepository.GetUserByEmailAsync(email);
-            if (user != null && user.Id != null && (DateTimeOffset.UtcNow.Subtract(user.Created) <= TimeSpan.FromMinutes(10) || user.Verified)) throw new DuplicateEmailException();
+            if (user.Id != null) throw new DuplicateEmailException();
         }
 
-        public async Task<int> UpdateUser(int userId, string phoneNumber, string password, int requesterUserId, bool requesterIsAdmin)
+        public async Task<int> UpdateUser(int userId, UpdateUserDto update, int requesterUserId)
         {
-            if (!requesterIsAdmin && requesterUserId != userId)
+            if (requesterUserId != userId)
                 throw new AuthorizationException("You can only update your own account.");
 
             var user = await _userRepository.GetByIdAsync(userId);
             if (user == null) return 0;
-
-            if (!string.IsNullOrWhiteSpace(phoneNumber))
+            if (!string.IsNullOrWhiteSpace(update.PhoneNumber)) user.PhoneNumber = update.PhoneNumber;
+            if (update.Password is { Length: > 0 } password)
             {
-                user.PhoneNumber = phoneNumber;
-            }
-            if (!string.IsNullOrWhiteSpace(password))
-            {
-                user.Salt = Guid.NewGuid().ToString();
+                if (string.IsNullOrEmpty(update.CurrentPassword) ||
+                    user.Password != _encrypt.HashPassword(update.CurrentPassword, user.Salt))
+                    throw new AuthorizationException("Incorrect current password.");
+                if (string.IsNullOrWhiteSpace(password) || password.Length is < 8 or > 256)
+                    throw new InvalidOperationException("Password must contain 8 to 256 characters.");
+                user.Salt = General.Helpers.GenerateSalt();
                 user.Password = _encrypt.HashPassword(password, user.Salt);
                 // Any password change revokes other sessions
                 user.RefreshToken = null;
@@ -164,25 +177,29 @@ namespace Users.Infrastructure.Services
 
         public async Task<int> DeleteUser(int userId, int requesterUserId, bool requesterIsAdmin)
         {
-            if (!requesterIsAdmin)
+            if (!requesterIsAdmin || userId == requesterUserId)
                 throw new AuthorizationException("Only administrators can delete users.");
 
             var user = await _userRepository.GetByIdAsync(userId);
             if (user == null) return 0;
 
-            // Remove linked profiles first
-            var profiles = await _profileRepository.GetProfilesByUserIdAsync(userId);
-            foreach (var profile in profiles)
-            {
-                await _profileRepository.DeleteByIdAsync(profile.Id);
-            }
-
+            // The profile FK cascades in the same transaction.
             await _userRepository.DeleteByIdAsync(userId);
             return userId;
         }
 
+        public async Task LogoutAsync(int userId, string refreshToken)
+        {
+            var user = await _userRepository.GetByIdAsync(userId);
+            if (user == null || user.RefreshToken != refreshToken) return;
+            user.RefreshToken = null;
+            user.RefreshTokenExpiry = null;
+            await _userRepository.UpdateAsync(user);
+        }
+
         public async Task<AfterAuthDto> RefreshTokenAsync(string refreshToken)
         {
+            if (string.IsNullOrWhiteSpace(refreshToken)) throw new AuthorizationException();
             var users = await _userRepository.Get(u => u.RefreshToken == refreshToken);
             var user = users.FirstOrDefault();
 
@@ -221,6 +238,8 @@ namespace Users.Infrastructure.Services
 
             var generated = string.IsNullOrWhiteSpace(newPassword);
             var password = generated ? GenerateRandomPassword() : newPassword!.Trim();
+            if (password.Length is < 8 or > 256)
+                throw new InvalidOperationException("Password must contain 8 to 256 characters.");
 
             user.Salt = General.Helpers.GenerateSalt();
             user.Password = _encrypt.HashPassword(password, user.Salt);
