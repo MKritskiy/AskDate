@@ -12,6 +12,32 @@ const translations = {
         'summary.own': 'Свободно {free} · Занято {busy}',
         'calendar.account': 'Google Календарь',
         'admin.loadError': 'Не удалось загрузить список пользователей',
+        'search.open': 'Поиск (Ctrl+K / ⌘K)',
+        'search.title': 'Поиск по AskDate',
+        'search.placeholder': 'Команда, группа, встреча или комментарий',
+        'search.filter': 'Где искать',
+        'search.all': 'Всё',
+        'search.actions': 'Команды',
+        'search.groups': 'Группы',
+        'search.results': 'Результаты поиска',
+        'search.count': 'Показано результатов: {n}',
+        'search.move': 'Выбрать',
+        'search.go': 'Открыть',
+        'search.loading': 'Ищу в группах…',
+        'search.empty': 'Совпадений нет. Попробуйте другое слово.',
+        'search.enter': 'Введите текст для поиска по своим группам.',
+        'search.error': 'Поиск по группам недоступен',
+        'search.more': 'Показать ещё',
+        'search.missing': 'Результат устарел или доступ к нему закрыт.',
+        'search.noGroup': 'Сначала создайте группу или вступите в неё.',
+        'search.date': 'Открыть день',
+        'search.tomorrow': 'Завтра',
+        'search.yesterday': 'Вчера',
+        'search.language': 'Переключить на английский',
+        'search.pick': 'Выберите встречу, чтобы открыть её в Google Календаре.',
+        'search.draft': 'Сначала завершите редактирование в карточке дня.',
+        'search.turnOn': 'Включить уведомления',
+        'search.turnOff': 'Отключить уведомления',
         'nav.workspace': 'Группы и инструменты',
         'auth.forgot': 'Забыли пароль?',
         'auth.help': 'Попросите администратора AskDate сбросить пароль для вашей почты. Получив временный пароль, смените его в профиле.',
@@ -347,6 +373,32 @@ const translations = {
         'summary.own': 'Free {free} · Busy {busy}',
         'calendar.account': 'Google Calendar',
         'admin.loadError': 'Could not load users',
+        'search.open': 'Search (Ctrl+K / ⌘K)',
+        'search.title': 'Search AskDate',
+        'search.placeholder': 'Command, group, event or comment',
+        'search.filter': 'Search in',
+        'search.all': 'All',
+        'search.actions': 'Commands',
+        'search.groups': 'Groups',
+        'search.results': 'Search results',
+        'search.count': 'Results shown: {n}',
+        'search.move': 'Select',
+        'search.go': 'Open',
+        'search.loading': 'Searching groups…',
+        'search.empty': 'No matches. Try a different word.',
+        'search.enter': 'Type to search your groups.',
+        'search.error': 'Group search is unavailable',
+        'search.more': 'Show more',
+        'search.missing': 'This result is no longer available.',
+        'search.noGroup': 'Create or join a group first.',
+        'search.date': 'Open day',
+        'search.tomorrow': 'Tomorrow',
+        'search.yesterday': 'Yesterday',
+        'search.language': 'Switch to Russian',
+        'search.pick': 'Select an event to open it in Google Calendar.',
+        'search.draft': 'Finish editing the day before navigating.',
+        'search.turnOn': 'Enable notifications',
+        'search.turnOff': 'Disable notifications',
         'nav.workspace': 'Groups and tools',
         'auth.forgot': 'Forgot your password?',
         'auth.help': 'Ask your AskDate administrator to reset your password. Sign in with the temporary password and change it in your profile.',
@@ -864,7 +916,11 @@ function updateAdminVisibility() {
 // ============================================================
 // Session
 // ============================================================
+let siteSearch;
+
 function resetAppState() {
+    siteSearch?.close();
+    groupRequest++;
     window.currentGroupId = null;
     window.currentGroupCreatorId = null;
     window.currentGroup = null;
@@ -1089,6 +1145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     el('upcomingSearch').addEventListener('input', debounce(() => renderUpcomingEvents(), 200));
+    siteSearch = setupSearch();
     setupKeyboardShortcuts();
 
     document.addEventListener('visibilitychange', async () => {
@@ -1175,6 +1232,7 @@ async function request(base, endpoint, method, body, opts) {
     try {
         return await sendRequest(base, endpoint, method, body, opts);
     } catch {
+        if (opts.signal?.aborted) return { ok: false, status: 0 };
         window._lastApiStatus = 0;
         if (!opts.silent) showToast(getT('js.networkError'), 'error');
         return { ok: false, status: 0 };
@@ -1185,13 +1243,14 @@ async function sendRequest(base, endpoint, method, body, opts) {
     if (!await ensureFreshToken()) return { ok: false, status: 0 };
 
     const headers = { 'Authorization': `Bearer ${window.token}` };
-    const options = { method, headers };
+    const options = { method, headers, signal: opts.signal };
     if (body !== null && body !== undefined) {
         headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(body);
     }
 
     let response = await fetch(`${base}${endpoint}`, options);
+    if (opts.signal?.aborted) return { ok: false, status: 0 };
     if (response.status === 401) {
         if (!await tryRefreshToken()) { forceLogout(true); return { ok: false, status: 401 }; }
         headers['Authorization'] = `Bearer ${window.token}`;
@@ -1479,14 +1538,17 @@ let groupRequest = 0;
 async function loadGroup(id) {
     toggleGroups(false);
     const requestId = ++groupRequest;
-    const group = await apiCall(`/groups/${id}`, 'GET', null, { silent: true });
-    if (!window.token || requestId !== groupRequest) return;
+    const { data: group, status } = await request(API_URL, '/groups/' + id, 'GET', null, { silent: true });
+    if (!window.token || requestId !== groupRequest) return false;
     if (!group) {
+        if (status === 403 || status === 404) {
+            if (String(id) === String(window.currentGroupId)) await forgetGroup(id);
+            else { fetchGroups(); showToast(getT('search.missing'), 'error'); }
+            return false;
+        }
         if (!window.currentGroupId) el('loadError').classList.remove('hidden');
         else showToast(getT('js.networkError'), 'error');
-        // Not accessible any more (removed from the group, or the group is gone)
-        if (window._lastApiStatus === 403 || window._lastApiStatus === 404) forgetGroup(id);
-        return;
+        return false;
     }
 
     closeDayPanel();
@@ -1517,7 +1579,9 @@ async function loadGroup(id) {
     markActiveGroupInList();
     redrawAvailability();
     const results = await Promise.all([fetchNotes(), fetchMarks()]);
-    if (groupRequest === requestId && results.includes(false)) showToast(getT('js.networkError'), 'error');
+    if (groupRequest !== requestId || window.currentGroupId !== id) return false;
+    if (results.includes(false)) showToast(getT('js.networkError'), 'error');
+    return results[0];
 }
 
 function renderGroupHeader(group) {
@@ -1702,6 +1766,8 @@ async function removeParticipant(profileId) {
 
 // Closes the opened group and returns to the list
 function leaveGroupView(message) {
+    siteSearch?.close();
+    groupRequest++;
     const groupId = window.currentGroupId;
     toggleGroups(true);
     window.currentGroupId = null;
@@ -2969,8 +3035,8 @@ function openDayPanel(dateStr, noteId = null) {
     window.selectedNote = (noteId != null && dayNotes.find(note => note.id === noteId)) || dayNotes[0] || null;
 
     renderDayAvailability(dateStr);
-    renderNoteDetail(window.selectedNote);
     highlightSelectedEvent();
+    return renderNoteDetail(window.selectedNote);
 }
 
 function highlightSelectedEvent() {
@@ -3212,7 +3278,7 @@ function renderNoteDetail(note) {
         });
     }
 
-    fetchComments(note.id);
+    return fetchComments(note.id);
 }
 
 // --- Event actions ---
@@ -3418,13 +3484,16 @@ function getRecurrenceDescription(note) {
 async function fetchComments(noteId, force = false) {
     if (!force && commentsCache.has(noteId)) {
         renderComments(noteId, commentsCache.get(noteId));
-        return;
+        return true;
     }
+    const groupId = window.currentGroupId;
+    const profileId = window.profileId;
     const comments = await apiCall(`/notes/${noteId}/comments`, 'GET', null, { silent: true });
-    if (!Array.isArray(comments)) return;
+    if (!Array.isArray(comments) || groupId !== window.currentGroupId || profileId !== window.profileId) return false;
 
     commentsCache.set(noteId, comments);
-    if (window.selectedNote && window.selectedNote.id === noteId) renderComments(noteId, comments);
+    if (window.selectedNote?.id === noteId) renderComments(noteId, comments);
+    return true;
 }
 
 function renderComments(noteId, comments) {
@@ -3891,6 +3960,7 @@ function scheduleFallbackPoll() {
 // ============================================================
 function setupKeyboardShortcuts() {
     document.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.isComposing || el('searchDialog').open) return;
         const prompt = !el('customDialogOverlay').classList.contains('hidden');
         const modal = document.querySelector('.modal:not(.hidden)');
         const day = !el('dayPanel').classList.contains('hidden');

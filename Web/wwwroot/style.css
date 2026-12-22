@@ -1440,3 +1440,122 @@ summary { color: var(--accent); font-size: 14px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Search shares the toolbar icons and the day panel's surface. */
+body:has(#searchDialog[open]) { overflow: hidden; }
+#searchDialog {
+  position: fixed;
+  margin: 0 auto;
+  inset: min(12dvh, 105px) 0 auto;
+  width: min(640px, calc(100% - 24px));
+  max-width: none;
+  max-height: min(78dvh, calc(var(--search-height, 100dvh) - 16dvh));
+  overflow: hidden;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid #405068;
+  border-radius: 12px;
+  box-shadow: 0 16px 48px #0005;
+}
+#searchDialog[open] { display: flex; flex-direction: column; }
+#searchDialog::backdrop { background: #070b12a6; }
+.search-bar { display: flex; align-items: center; padding: 8px 12px 5px 20px; gap: 12px; }
+#searchSymbol .icon { width: 22px; height: 22px; color: var(--text-secondary); }
+#searchInput {
+  flex: 1;
+  background: none;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  font-size: 19px;
+  border: none;
+  box-shadow: none;
+}
+#searchInput::placeholder { color: var(--text-secondary); }
+.search-filters {
+  display: flex;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--bg-elevated);
+  overflow-x: auto;
+  flex: none;
+  scrollbar-width: thin;
+}
+.search-filters button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  outline-offset: -2px;
+}
+.search-filters button:hover { color: var(--text-primary); }
+.search-filters button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+#searchResults { overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px; scrollbar-width: thin; }
+#searchResults:empty { padding: 0; }
+#searchResults h3 {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  margin: 10px 12px 6px;
+}
+.search-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.search-option[aria-selected=true] { background: var(--bg-elevated); }
+.search-option > .icon { width: 19px; height: 19px; color: var(--text-secondary); }
+.search-option[aria-selected=true] > .icon { color: var(--accent); }
+.search-option > div { min-width: 0; flex: 1; }
+.search-option span, .search-option small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.search-option small { margin-top: 2px; color: var(--text-secondary); font-size: 13px; }
+.search-option mark { background: transparent; color: var(--accent-hover); font-weight: 600; }
+.search-option[aria-selected=true]::after { content: '↵'; color: var(--text-secondary); font-size: 16px; }
+#searchStatus { text-align: center; padding: 20px; font-size: 14px; color: var(--text-secondary); }
+#searchStatus.search-silent { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; padding: 0; }
+.search-keys {
+  border-top: 1px solid var(--bg-elevated);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 10px 20px;
+  font-size: 12px;
+}
+.search-keys kbd { border: 1px solid #495974; border-radius: 4px; padding: 0 5px; font: inherit; }
+.search-keys span + kbd { margin-left: 12px; }
+.comment-view[tabindex="-1"]:focus { background: #ff916f16; outline: 0; box-shadow: inset 3px 0 var(--accent); padding-inline: 8px; border-radius: 4px; }
+@media (max-width: 600px), (max-height: 540px) {
+  #searchDialog { inset: 10px 0 auto; max-height: calc(var(--search-height, 100dvh) - 20px); }
+  .search-keys, .search-option[aria-selected=true]::after { display: none; }
+  .search-bar { padding: 6px 6px 0 12px; gap: 8px; }
+  #searchInput { font-size: 16px; }
+  .search-filters { padding: 0 4px; }
+  .search-filters button { padding: 10px 6px; font-size: 12px; flex: auto; }
+  .search-option { gap: 10px; padding: 10px 6px; }
+  #searchResults { padding: 4px 6px; }
+  #searchResults h3 { margin-left: 6px; }
+}
+@media (max-width: 380px) {
+  #navMenu, .navbar > .flex-row { gap: 3px; }
+  #accountBtn { padding: 0 3px; }
+  #accountBtn .realtime-status { left: 24px; }
+  .search-filters button { font-size: 11px; padding-inline: 3px; }
+}

@@ -19,6 +19,7 @@
     <div class="flex-row">
         <button type="button" class="btn btn-small btn-quiet" id="langSwitchBtn" onclick="toggleLanguage()">EN</button>
         <div id="navMenu" class="hidden flex-row">
+            <button type="button" id="searchBtn" data-icon="search" data-aria-i18n="search.open" aria-keyshortcuts="Control+k Meta+k /" aria-haspopup="dialog" aria-controls="searchDialog"></button>
             <button type="button" id="notifyToggleBtn" onclick="toggleNotifications()" data-icon="bell" data-aria-i18n="nav.notifications"></button>
             <button type="button" id="adminBtn" class="hide-mobile hidden" onclick="openAdminModal()" data-icon="shield" data-aria-i18n="nav.admin"></button>
             <div class="hamburger-menu">
@@ -555,11 +556,36 @@
     </div>
 </div>
 
+<dialog id="searchDialog" data-aria-i18n="search.title">
+    <div class="search-bar">
+        <span id="searchSymbol" aria-hidden="true"></span>
+        <input id="searchInput" type="text" role="combobox" aria-expanded="true" aria-controls="searchResults"
+               aria-autocomplete="list" data-aria-i18n="search.title" data-i18n-placeholder="search.placeholder"
+               autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" enterkeyhint="go" autofocus>
+        <button id="searchClose" type="button" data-icon="close" data-aria-i18n="common.close"></button>
+    </div>
+    <div class="search-filters" role="group" data-aria-i18n="search.filter">
+        <button type="button" data-kind="all" data-i18n="search.all"></button>
+        <button type="button" data-kind="actions" data-i18n="search.actions"></button>
+        <button type="button" data-kind="groups" data-i18n="search.groups"></button>
+        <button type="button" data-kind="events" data-i18n="nav.upcoming"></button>
+        <button type="button" data-kind="comments" data-i18n="day.comments"></button>
+    </div>
+    <div id="searchResults" role="listbox" data-aria-i18n="search.results"></div>
+    <p id="searchStatus" role="status" aria-live="polite"></p>
+    <div class="search-keys" aria-hidden="true">
+        <kbd>↑</kbd><kbd>↓</kbd><span data-i18n="search.move"></span>
+        <kbd>Enter</kbd><span data-i18n="search.go"></span>
+        <kbd>Esc</kbd><span data-i18n="common.close"></span>
+    </div>
+</dialog>
+
 <div id="toastHost" class="toast-host" role="status" aria-live="polite"></div>
 
 <div id="actionHint" role="tooltip" hidden></div>
 <script src="icons.js"></script>
 <script src="calendar-export.js"></script>
 <script src="app.js"></script>
+<script src="search.js"></script>
 </body>
 </html>

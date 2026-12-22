@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 const root = new URL('../Web/wwwroot/', import.meta.url);
 const script = file => readFileSync(new URL(file, root), 'utf8').replaceAll('\r\n', '\n');
 const icons = script('icons.js');
-const js = [script('app.js'), script('calendar-export.js'), icons].join('\n');
+const js = [script('app.js'), script('calendar-export.js'), script('search.js'), icons].join('\n');
 const html = readFileSync(new URL('index.html', root), 'utf8');
 const css = readFileSync(new URL('style.css', root), 'utf8');
 
@@ -85,6 +85,7 @@ const calls = /\b(?:actionButton\(|adminButton\(|setActionIcon\([^,\n]+,)([^,\n]
 for (const [, argument] of js.matchAll(calls)) {
     for (const [, icon] of argument.matchAll(/'(\w+)'/g)) iconNames.add(icon);
 }
+for (const [, icon] of js.matchAll(/\b(?:actionIcon\(|add\('[\w.]+', |icon: )'(\w+)'/g)) iconNames.add(icon);
 for (const name of iconNames) {
     const svg = renderIcon(name);
     if (!svg.includes('aria-hidden="true"') || svg.includes('undefined')) fail('missing or invalid icon: ' + name);

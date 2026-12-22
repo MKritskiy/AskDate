@@ -130,6 +130,53 @@ async function testAgent(groupId, owner, other) {
     check('MCP grant removed on leaving group', (await mcp(second, 'ping')).status === 401);
 }
 
+async function testSearch(owner, member, groupId, noteId) {
+    const find = (who, query, extra = {}) => api('/search', {
+        ...who, method: 'POST', body: { query, ...extra }
+    });
+    check('search requires a session', (await find({}, 'hello')).status === 401);
+    for (const invalid of [{ query: '  ' }, { query: '\0' }, { query: 'x'.repeat(161) }, { kind: 'bad' }, { offset: -1 }]) {
+        check('invalid search rejected', (await find(owner, 'test', invalid)).status === 400);
+    }
+    const group = await find(member, '  SMOKE   group ');
+    check('search groups by name', group.json?.groups.items[0]?.groupId === groupId);
+    check('no invite links in search', !JSON.stringify(group.json).includes('inviteLink'));
+    const path = '/groups/' + groupId + '/notes';
+    const create = async body => (await api(path, { ...owner, method: 'POST', body })).json;
+    const comment = async (id, content) => (await api('/notes/' + id + '/comments', {
+        ...owner, method: 'POST', body: { content }
+    })).json;
+
+    const event = await create({ date: D2 + 'T00:00:00Z', title: 'Вечерний ПОЛЁТ 100%_X', isAllDay: false });
+    const text = await comment(event.id, 'x'.repeat(400) + 'два БИЛЕТА на полёт 100%_X');
+    const both = (await find(member, 'полет')).json;
+    check('event search preserves midnight and ids', both.events.items[0]?.noteId === event.id
+        && both.events.items[0].isAllDay === false && both.events.items[0].groupId === groupId);
+    check('comment search points to exact message and event', both.comments.items[0]?.noteId === event.id
+        && both.comments.items[0].commentId === text.id && both.comments.items[0].excerpt.includes('полёт')
+        && both.comments.items[0].excerpt.length < 210);
+    check('search words match out of order', (await find(member, 'ПОЛЕТ   билета')).json.comments.items.length === 1);
+    check('wildcard characters are literal', (await find(member, '%_')).json.events.items.length === 1);
+    check('hidden markup is plain searchable text', (await find(member, '<script>')).json.comments.items[0]?.noteId === noteId);
+
+    for (let i = 0; i < 7; i++) await comment(event.id, 'page-test ' + i);
+    const first = (await find(member, 'page-test', { kind: 'comments' })).json;
+    const last = (await find(member, 'page-test', { kind: 'comments', offset: first.comments.items.length })).json;
+    check('pagination has no duplicates', first.comments.hasMore && !last.comments.hasMore && first.events === null
+        && new Set([...first.comments.items, ...last.comments.items].map(c => c.commentId)).size === 7);
+
+    const now = new Date();
+    const day = n => new Date(+now + n * 86400000).toISOString().slice(0, 10);
+    await create({ date: day(0) + 'T15:00:00Z', title: 'series-test', recurrenceType: 'daily', recurrenceCount: 4 });
+    const series = (await find(member, 'series-test', { today: day(1) })).json.events.items;
+    check('one nearby date for the whole series', series.length === 1 && series[0].date.startsWith(day(1)));
+    const child = series[0];
+    const message = await comment(child.noteId, 'specific-instance');
+    check('comment retains occurrence identity', (await find(member, 'specific-instance')).json.comments.items[0]?.commentId === message.id);
+    await api(path + '/' + child.noteId + '/title', { ...owner, method: 'PUT', body: { title: 'series-test special' } });
+    check('renamed occurrence searchable separately', (await find(member, 'series-test')).json.events.items.length === 2);
+}
+
 async function run() {
     // 1. Admin account. On a fresh database the first user is promoted automatically;
     //    on an existing one the test grants the role the same way ADMIN_EMAIL would.
@@ -419,7 +466,13 @@ async function run() {
     }
     const notes = (await api(eventsPath, U)).json;
     check('upcoming list includes actual comment counts', notes.find(note => note.id === noteId).commentCount === 1);
+    await testSearch(ADM, U, groupId, noteId);
     await testAgent(groupId, U, ADM);
+    for (const query of ['полет', 'Smoke Group', 'specific-instance']) {
+        const denied = await api('/search', { ...U, method: 'POST', profileId: adminProfileId, body: { query, currentGroupId: groupId } });
+        check('leaving group removes search access to ' + query, denied.status === 200 &&
+            Object.values(denied.json).every(page => page.items.length === 0 && !page.hasMore));
+    }
 
     // 12. Realtime hub is authenticated
     const negot = await fetch(`${HUB}/negotiate?negotiateVersion=1&access_token=${encodeURIComponent(userToken)}`, { method: 'POST' });
