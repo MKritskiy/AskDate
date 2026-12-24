@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Infrastructure.Profiles;
 using Users.Application.Interfaces;
 using Users.Application.Models;
 using Users.Domain.Entities;
@@ -9,7 +10,7 @@ namespace Users.Web.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class ProfileController(IProfileService ProfileService, IConfiguration Configuration) : ControllerBase
+public class ProfileController(IProfileService ProfileService, ProfileLookupKey lookupKey) : ControllerBase
 {
     private int RequesterUserId => int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var id) ? id : 0;
     private bool RequesterIsAdmin => User.IsInRole(Users.Domain.Constants.Roles.Administrator);
@@ -119,9 +120,8 @@ public class ProfileController(IProfileService ProfileService, IConfiguration Co
     {
         try
         {
-            var expectedKey = Configuration["Internal:ApiKey"];
-            if (string.IsNullOrEmpty(expectedKey)
-                || Request.Headers["X-Internal-Api-Key"].FirstOrDefault() != expectedKey)
+            var supplied = Request.Headers[ProfileLookupKey.Header];
+            if (supplied.Count != 1 || !lookupKey.Matches(supplied[0]))
             {
                 return Unauthorized();
             }

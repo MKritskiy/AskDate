@@ -4,6 +4,7 @@ using Users.Infrastructure.Data;
 using Users.Infrastructure.General;
 using Users.Infrastructure.Repositories;
 using Users.Infrastructure.Services;
+using Infrastructure.Profiles;
 
 namespace Users.Infrastructure
 {
@@ -22,6 +23,7 @@ namespace Users.Infrastructure
 
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IProfileService, ProfileService>();
+            services.AddSingleton(new ProfileLookupKey(config["Internal:ApiKey"], config["Jwt:Key"]));
 
             services.AddSingleton<ICodeGenerator, CodeGenerator>();
             // services.AddSingleton<ICodeCacheService, RedisCodeCacheService>();

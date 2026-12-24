@@ -2,6 +2,7 @@ using AskDate.Application.Interfaces;
 using AskDate.Infra.Repositories;
 using AskDate.Application.Services;
 using AskDate.Infra.Data;
+using Infrastructure.Profiles;
 namespace AskDate.Infra;
 
 public static class DependencyInjection
@@ -19,7 +20,10 @@ public static class DependencyInjection
         services.AddScoped<IAvailabilityMarkRepository, AvailabilityMarkRepo>();
         services.AddScoped<IAgentAccess, Services.AgentAccess>();
         services.AddScoped<ISearchService, Services.SearchService>();
-        services.AddHttpClient<IProfileApiClient, AskDate.Infra.Services.ProfileApiClient>();
+        services.AddSingleton(new ProfileLookupKey(config["Internal:ApiKey"], config["Jwt:Key"]));
+        services.AddHttpClient<IProfileApiClient, Services.ProfileApiClient>(client =>
+                client.Timeout = TimeSpan.FromSeconds(5))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
         services.AddScoped<IGroupService, GroupService>();
         services.AddScoped<INoteService, NoteService>();

@@ -203,9 +203,14 @@ async function run() {
     check('create group', r.status === 201, `status=${r.status}`);
     const groupId = r.json.id;
     const inviteLink = r.json.inviteLink;
+    check('group creation includes creator name', r.json.participants[0]?.profileName === 'Ada Admin');
 
     r = await api(`/groups/${groupId}`, { token: adminToken, profileId: adminProfileId });
     check('member reads group', r.status === 200);
+    check('existing profile name resolved in settings', r.json.participants[0]?.profileName === 'Ada Admin');
+    const lookup = '/Profile/profiles?ids=' + adminProfileId;
+    check('profile directory rejects unauthenticated requests', (await api(lookup)).status === 401);
+    check('personal JWT does not authorize service lookups', (await api(lookup, { token: adminToken })).status === 401);
     check('participant has unmarkedDaysFree=false', r.json?.participants?.[0]?.unmarkedDaysFree === false, JSON.stringify(r.json?.participants?.[0]));
 
     r = await api(`/groups/${groupId}/notes`, { method: 'POST', token: adminToken, profileId: adminProfileId, body: { date: '2031-03-03T18:00:00Z' } });
@@ -219,6 +224,7 @@ async function run() {
     r = await api(`/notes/${noteId}/comments`, { method: 'POST', token: adminToken, profileId: adminProfileId, body: { content: 'hello <script>alert(1)</script>' } });
     check('member adds comment', r.status === 200 && r.json?.id, `status=${r.status}`);
     const commentId = r.json.id;
+    check('comment includes author name', r.json.authorName === 'Ada Admin');
 
     // 4. Second user with a group of their own
     const user = await registerAndLogin(userEmail);
@@ -257,6 +263,14 @@ async function run() {
     check('join with invite link', r.status === 200, r.status);
     r = await api(`/groups/${groupId}`, U);
     check('new member reads group', r.status === 200 && r.json.participants?.length === 2, r.status);
+    check('member sees correct display names by profile id', r.json.participants.some(p =>
+        p.profileId === adminProfileId && p.profileName === 'Ada Admin') && r.json.participants.some(p =>
+        p.profileId === userProfileId && p.profileName === 'Us Er'));
+    const visibleNote = (await api('/groups/' + groupId + '/notes', U)).json.find(n => n.id === noteId);
+    check('meeting creator and confirmed member have names', visibleNote.creatorName === 'Ada Admin'
+        && visibleNote.confirmedProfileNames[visibleNote.confirmedProfileIds.indexOf(adminProfileId)] === 'Ada Admin');
+    const thread = (await api('/notes/' + noteId + '/comments', U)).json;
+    check('member sees original comment author', thread.find(c => c.id === commentId)?.authorName === 'Ada Admin');
     r = await api(`/groups/${groupId}/participants`, { ...U, method: 'POST', body: { inviteLink } });
     check('joining twice is a no-op', r.status === 200 && (await api(`/groups/${groupId}`, U)).json.participants.length === 2, r.status);
 
