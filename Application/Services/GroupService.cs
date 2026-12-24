@@ -74,7 +74,7 @@ public class GroupService(
         group.Participants.Add(new Participant { ProfileId = creatorProfileId, Role = ParticipantRole.Creator });
 
         await groupRepository.AddAsync(group);
-        return Map(group);
+        return await MapWithNames(group);
     }
 
     public async Task<GroupDto> UpdateAsync(int id, GroupUpdateDto dto)

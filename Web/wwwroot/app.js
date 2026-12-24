@@ -789,6 +789,7 @@ window.currentMarks = [];     // every member's marks: [{ profileId, date: 'YYYY
 window.selectedNote = null;
 let currentTool = 'view';     // 'view' | 'free' | 'busy' – what a click on the calendar does
 let groupsLoaded = false;
+let ownProfileName = '';
 const commentsCache = new Map(); // noteId -> comments; realtime events invalidate it
 
 // ============================================================
@@ -931,6 +932,7 @@ function resetAppState() {
     window._avail = computeAvailability();
     currentTool = 'view';
     groupsLoaded = false;
+    ownProfileName = '';
     commentsCache.clear();
 
     closeDayPanel();
@@ -1437,14 +1439,22 @@ async function fetchCurrentUserName() {
     updateAdminVisibility();
     if (!profile) return;
     const name = el('headerUserName');
-    name.innerText = `${profile.firstName || ''} ${profile.lastName || ''}`.trim();
+    ownProfileName = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim();
+    name.textContent = ownProfileName;
 
     window.currentUserId = me ? me.userId : null;   // used when changing the password
     window.currentUserEmail = me ? me.email : '';
     window.currentUserRole = me ? me.role : '';
     name.title = window.currentUserEmail;
     el('accountEmail').textContent = window.currentUserEmail;
-    el('headerAvatar').innerHTML = avatarHtml(name.innerText, Number(id));
+    el('headerAvatar').innerHTML = avatarHtml(ownProfileName, Number(id));
+    // The group request may finish before the account request.
+    if (window.currentGroup) {
+        renderGroupAvatars(window.currentGroup.participants);
+        renderParticipantsModal(window.currentGroup);
+        if (window._activeTab === 'upcoming') renderUpcomingEvents();
+        refreshOpenDayPanel();
+    }
 }
 
 // ============================================================
@@ -1584,6 +1594,22 @@ async function loadGroup(id) {
     return results[0];
 }
 
+// The signed-in profile is fetched independently of the bulk name lookup.
+// Do not use the account email as a fallback in shared lists or exports.
+function displayName(profileId, name) {
+    if (ownProfileName && String(profileId) === String(window.profileId)) return ownProfileName;
+    if (name && name !== 'Unknown') return name;
+    return getT('js.member') + ' #' + profileId;
+}
+
+function memberName(member) {
+    return displayName(member.profileId, member.profileName);
+}
+
+function renderGroupAvatars(members) {
+    el('groupAvatars').innerHTML = members.slice(0, 3).map(p => avatarHtml(memberName(p), p.profileId, true)).join('');
+}
+
 function renderGroupHeader(group) {
     const isCreator = String(window.profileId) === String(group.creatorProfileId);
     el('groupTitle').innerText = group.name;
@@ -1596,7 +1622,7 @@ function renderGroupHeader(group) {
     el('groupInviteLink').value = window.location.origin + '/?join=' + encodeURIComponent(group.inviteLink);
     const members = group.participants || [];
     el('groupParticipantCount').innerText = tF('group.count', { n: members.length });
-    el('groupAvatars').innerHTML = members.slice(0, 3).map(p => avatarHtml(p.profileName, p.profileId, true)).join('');
+    renderGroupAvatars(members);
     el('deleteGroupBtn').classList.toggle('hidden', !isCreator);
 }
 
@@ -1614,7 +1640,7 @@ function renderParticipantsModal(group) {
     list.innerHTML = '';
 
     const participants = (group.participants || []).slice();
-    participants.sort((a, b) => ((b.role === 1) - (a.role === 1)) || (a.profileName || '').localeCompare(b.profileName || ''));
+    participants.sort((a, b) => ((b.role === 1) - (a.role === 1)) || memberName(a).localeCompare(memberName(b)));
 
     participants.forEach(p => {
         const isSelf = String(p.profileId) === String(window.profileId);
@@ -1625,9 +1651,9 @@ function renderParticipantsModal(group) {
         const li = document.createElement('li');
         li.className = 'list-item participant-item';
         li.innerHTML = `
-            ${avatarHtml(p.profileName, p.profileId)}
+            ${avatarHtml(memberName(p), p.profileId)}
             <span class="participant-info">
-                <span class="participant-name">${esc(p.profileName)}${isSelf ? ` <span style="opacity:0.6; font-size:12px;">(${esc(getT('js.you'))})</span>` : ''}</span>
+                <span class="participant-name">${esc(memberName(p))}${isSelf ? ` <span style="opacity:0.6; font-size:12px;">(${esc(getT('js.you'))})</span>` : ''}</span>
                 <span class="participant-meta"><span class="role-badge">${esc(p.role === 1 ? getT('js.creator') : getT('js.member'))}</span>${p.unmarkedDaysFree ? ` · ${esc(getT('legend.defaultFreeShort'))}` : ''}</span>
             </span>
             ${canRemove ? actionButton(isSelf ? 'leave' : 'personMinus', isSelf ? 'group.leave' : 'js.remove', `removeParticipant(${p.profileId})`) : ''}`;
@@ -1858,7 +1884,7 @@ function upcomingNotes() {
     const filter = upcomingFilter();
     return window.currentNotes
         .filter(note => note.date.slice(0, 10) >= today)
-        .filter(note => !filter || `${note.title || ''} ${note.creatorName || ''}`.toLowerCase().includes(filter))
+        .filter(note => !filter || `${note.title || ''} ${displayName(note.creatorProfileId, note.creatorName)}`.toLowerCase().includes(filter))
         .sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -1933,7 +1959,7 @@ function appendUpcomingEvents(isInitial) {
                         <span class="upcoming-status ${isConfirmed ? 'status-confirmed' : 'status-not-confirmed'}">${esc(isConfirmed ? getT('upcoming.confirmed') : getT('upcoming.notConfirmed'))}</span>
                     </div>
                 </div>
-                ${!hasTitle ? `<div class="upcoming-card-creator">${esc(note.creatorName || '')}</div>` : ''}
+                ${!hasTitle ? `<div class="upcoming-card-creator">${esc(displayName(note.creatorProfileId, note.creatorName))}</div>` : ''}
             </div>`;
         });
 
@@ -3153,7 +3179,7 @@ function renderGroupAvailability(dateStr) {
         const segments = day.byMember.get(String(member.profileId)) || [];
         return `
             <div class="member-row${isMe(member) ? ' is-me' : ''}">
-                <span class="member-name">${avatarHtml(member.profileName, member.profileId, true)}<span class="participant-name">${esc(member.profileName)}${isMe(member) ? ` <span class="muted">(${esc(getT('js.you'))})</span>` : ''}</span></span>
+                <span class="member-name">${avatarHtml(memberName(member), member.profileId, true)}<span class="participant-name">${esc(memberName(member))}${isMe(member) ? ` <span class="muted">(${esc(getT('js.you'))})</span>` : ''}</span></span>
                 <span class="member-bar" style="background:${segmentsGradient(segments)}" aria-hidden="true"></span>
                 <span class="member-summary">${esc(memberSummaryText(segments))}</span>
             </div>`;
@@ -3184,7 +3210,7 @@ function eventAvailabilityHtml(dateStr, time) {
         }
     });
 
-    const names = members => members.map(member => member.profileName).join(', ');
+    const names = members => members.map(memberName).join(', ');
     const othersBusy = busy.filter(member => !isMe(member));
     let html = '';
 
@@ -3268,8 +3294,9 @@ function renderNoteDetail(note) {
     if (!participantCount) {
         list.innerHTML = `<li class="list-item text-small" style="padding: 8px;">${esc(getT('js.noParticipants'))}</li>`;
     } else {
-        note.confirmedProfileNames.forEach((name, index) => {
+        note.confirmedProfileNames.forEach((profileName, index) => {
             const memberId = (note.confirmedProfileIds || [])[index];
+            const name = displayName(memberId, profileName);
             const li = document.createElement('li');
             li.className = 'list-item participant-item';
             li.style.padding = '8px';
@@ -3511,6 +3538,7 @@ function renderComments(noteId, comments) {
         const canDelete = isAuthor || String(window.profileId) === String(window.currentGroupCreatorId);
         const edited = comment.lastModified && (new Date(comment.lastModified) - new Date(comment.created) > 10000);
         const created = formatDateTime(comment.created);
+        const authorName = displayName(comment.authorProfileId, comment.authorName);
 
         const div = document.createElement('div');
         div.className = 'comment';
@@ -3518,8 +3546,8 @@ function renderComments(noteId, comments) {
             <div id="commentView_${comment.id}" class="comment-view">
                 <div class="comment-head">
                     <div class="comment-author">
-                        ${avatarHtml(comment.authorName, comment.authorProfileId, true)}
-                        <span class="comment-author-name">${esc(comment.authorName)}</span>
+                        ${avatarHtml(authorName, comment.authorProfileId, true)}
+                        <span class="comment-author-name">${esc(authorName)}</span>
                         <span class="comment-date">${esc(created)}${edited ? ` ${esc(getT('js.edited'))}` : ''}</span>
                     </div>
                     <div class="comment-tools">
@@ -3614,7 +3642,7 @@ async function copyDaySummary() {
         const common = commonFreeText(day);
         if (common) lines.push(common);
         currentParticipants().forEach(member => {
-            lines.push(`${member.profileName}: ${memberSummaryText(day.byMember.get(String(member.profileId)) || [])}`);
+            lines.push(`${memberName(member)}: ${memberSummaryText(day.byMember.get(String(member.profileId)) || [])}`);
         });
     }
 
@@ -3640,9 +3668,12 @@ function openStatsModal() {
     const today = todayStr();
     const myConfirmed = notes.filter(note => (note.confirmedProfileIds || []).map(String).includes(String(window.profileId))).length;
 
-    const joinCounts = {};
-    notes.forEach(note => (note.confirmedProfileNames || []).forEach(name => { joinCounts[name] = (joinCounts[name] || 0) + 1; }));
-    const top = Object.entries(joinCounts).sort((a, b) => b[1] - a[1])[0];
+    const joinCounts = new Map();
+    notes.forEach(note => (note.confirmedProfileIds || []).forEach((id, i) => {
+        const name = displayName(id, note.confirmedProfileNames[i]);
+        joinCounts.set(id, [name, (joinCounts.get(id)?.[1] || 0) + 1]);
+    }));
+    const top = [...joinCounts.values()].sort((a, b) => b[1] - a[1])[0];
 
     // days (not intervals) on which I have a mark of the type
     const myMarkedDays = type => new Set(window.currentMarks
@@ -3670,7 +3701,11 @@ function openStatsModal() {
 function exportIcal() {
     const notes = window.currentNotes.slice().sort((a, b) => a.date.localeCompare(b.date));
     if (!notes.length) return showToast(getT('js.noEvents'));
-    CalendarExport.download(notes, window.currentGroup.name, 60, true);
+    const events = notes.map(note => ({
+        ...note,
+        confirmedProfileNames: note.confirmedProfileNames.map((name, i) => displayName(note.confirmedProfileIds[i], name))
+    }));
+    CalendarExport.download(events, window.currentGroup.name, 60, true);
     showToast(getT('js.exportDone'), 'success');
 }
 
