@@ -451,6 +451,13 @@ async function run() {
     check('/User/me returns email and role', r.status === 200 && r.json?.email === adminEmail && r.json?.role === 'Administrator', JSON.stringify(r.json));
 
     const signup = { firstName: 'Alex', email: 'atomic' + stamp + '@test.io', password, confirmPassword: password };
+    const legacyLogin = 'legacy-' + stamp;
+    check('unknown legacy username gets the standard 401 response', (await api('/User/login', {
+        method: 'POST', body: { email: legacyLogin, password }
+    })).status === 401);
+    check('registration still rejects usernames without an email address', (await api('/User/register', {
+        method: 'POST', body: { ...signup, email: legacyLogin }
+    })).status === 400);
     const session = (await api('/User/register', { method: 'POST', body: signup })).json;
     check('registration creates a usable profile and session', !!decodeJwt(session.token).profileId);
     check('case-insensitive duplicate rejected', (await api('/User/register', {

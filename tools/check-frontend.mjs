@@ -68,6 +68,16 @@ if (!missingIds.length) console.log(`OK    all ${elIds.length} el('...') targets
 const duplicates = Array.from(html.matchAll(/\bid="([a-zA-Z0-9_-]+)"/g), match => match[1]).filter((id, index, all) => all.indexOf(id) !== index);
 if (duplicates.length) fail('duplicate ids in index.html: ' + uniq(duplicates).join(', '));
 
+// A native email input blocks legacy usernames before the login handler can run.
+const inputById = id => html.match(new RegExp(`<input\\b[^>]*\\bid="${id}"[^>]*>`))?.[0] || '';
+const login = inputById('loginEmail');
+const signup = inputById('regEmail');
+if (!/\btype="text"/.test(login) || !/\bautocomplete="username"/.test(login)
+    || !/\brequired\b/.test(login) || /\b(pattern|maxlength)=/.test(login))
+    fail('sign-in must allow legacy usernames and email addresses');
+if (!/\btype="email"/.test(signup) || !/\brequired\b/.test(signup))
+    fail('registration must still require an email address');
+
 // --- 4. inline handlers ---
 const exported = new Set(Array.from(js.slice(js.indexOf('Object.assign(window, {')).matchAll(/\b([a-zA-Z]+)[,:\s]/g), match => match[1]));
 const globals = new Set([...Array.from(js.matchAll(/^(?:async )?function ([a-zA-Z0-9_]+)/gm), match => match[1]), ...exported]);
