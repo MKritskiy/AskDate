@@ -40,7 +40,7 @@ const translations = {
         'search.turnOff': 'Отключить уведомления',
         'nav.workspace': 'Группы и инструменты',
         'auth.forgot': 'Забыли пароль?',
-        'auth.help': 'Попросите администратора AskDate сбросить пароль для вашей почты. Получив временный пароль, смените его в профиле.',
+        'auth.help': 'Назовите администратору AskDate свою почту или логин и попросите сбросить пароль. После входа смените временный пароль в профиле.',
         'auth.min': 'От 8 до 256 символов',
         'auth.invite': 'Вас пригласили в группу. Войдите или создайте аккаунт, чтобы присоединиться.',
         'auth.current': 'Текущий пароль',
@@ -57,7 +57,7 @@ const translations = {
         'group.nameRequired': 'Введите название группы',
         'empty.title': 'Группы',
         'role.user': 'Пользователь',
-        'admin.search': 'Поиск по почте или ID',
+        'admin.search': 'Поиск по почте, логину или ID',
         'admin.filter': 'Фильтр по роли',
         'admin.all': 'Все роли',
         'admin.count': 'Показано {n} из {total}',
@@ -105,7 +105,7 @@ const translations = {
         'common.close': 'Закрыть',
         'error.prefix': 'Ошибка',
         'login.title': 'Вход в AskDate',
-        'login.email': 'Почта',
+        'login.email': 'Почта или логин',
         'login.password': 'Пароль',
         'login.submit': 'Войти',
         'login.noAccount': 'Нет аккаунта?',
@@ -283,7 +283,7 @@ const translations = {
         'js.passwordMismatch': 'Пароли не совпадают',
         'js.regError': 'Проверьте почту и пароль.',
         'js.fillLogin': 'Заполните поля входа',
-        'js.loginError': 'Неверный email или пароль',
+        'js.loginError': 'Неверный логин или пароль',
         'js.networkError': 'Не удалось связаться с сервером',
         'js.profNotFound': 'Профиль не найден',
         'js.profReq': 'Укажите имя.',
@@ -401,7 +401,7 @@ const translations = {
         'search.turnOff': 'Disable notifications',
         'nav.workspace': 'Groups and tools',
         'auth.forgot': 'Forgot your password?',
-        'auth.help': 'Ask your AskDate administrator to reset your password. Sign in with the temporary password and change it in your profile.',
+        'auth.help': 'Give your AskDate administrator your email or username and ask for a password reset. Sign in with the temporary password and change it in your profile.',
         'auth.min': '8 to 256 characters',
         'auth.invite': 'Sign in or create an account to join the group you were invited to.',
         'auth.current': 'Current password',
@@ -418,7 +418,7 @@ const translations = {
         'group.nameRequired': 'Enter a group name',
         'empty.title': 'Groups',
         'role.user': 'User',
-        'admin.search': 'Search by email or ID',
+        'admin.search': 'Search by email, username or ID',
         'admin.filter': 'Filter by role',
         'admin.all': 'All roles',
         'admin.count': 'Showing {n} of {total}',
@@ -466,7 +466,7 @@ const translations = {
         'common.close': 'Close',
         'error.prefix': 'Error',
         'login.title': 'Sign in to AskDate',
-        'login.email': 'Email',
+        'login.email': 'Email or username',
         'login.password': 'Password',
         'login.submit': 'Login',
         'login.noAccount': 'Don\'t have an account?',
@@ -644,7 +644,7 @@ const translations = {
         'js.passwordMismatch': 'Passwords do not match',
         'js.regError': 'Check your email and password.',
         'js.fillLogin': 'Fill in the login fields',
-        'js.loginError': 'Wrong email or password',
+        'js.loginError': 'Incorrect username or password',
         'js.networkError': 'Could not reach the server',
         'js.profNotFound': 'Profile not found',
         'js.profReq': 'Enter a first name.',
@@ -1206,8 +1206,14 @@ function showView(viewId) {
     if (!signedIn) {
         const form = el(viewId);
         form.querySelector('.form-error').textContent = '';
-        if (viewId === 'registerView' && !el('regEmail').value) el('regEmail').value = el('loginEmail').value;
-        if (viewId === 'loginView' && el('regEmail').value) el('loginEmail').value = el('regEmail').value;
+        const login = el('loginEmail');
+        const email = el('regEmail');
+        if (viewId === 'registerView' && !email.value) {
+            // Only carry an email address over to registration. Older accounts can use a username.
+            email.value = login.value.trim();
+            if (!email.validity.valid || email.value.length > email.maxLength) email.value = '';
+        }
+        if (viewId === 'loginView' && email.value && email.validity.valid) login.value = email.value;
     } else {
         updateAdminVisibility();
         el('authView').querySelectorAll('form').forEach(form => form.reset());

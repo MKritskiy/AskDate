@@ -45,7 +45,7 @@
             <form id="loginView" onsubmit="loginUser(); return false">
                 <h2 data-i18n="login.title"></h2>
                 <label class="field-label" for="loginEmail" data-i18n="login.email"></label>
-                <input id="loginEmail" type="email" placeholder="name@example.com" autocomplete="username" required maxlength="254">
+                <input id="loginEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
                 <div class="login-password-label">
                     <label class="field-label" for="loginPassword" data-i18n="login.password"></label>
                     <button class="btn-link" type="button" data-i18n="auth.forgot" onclick="appAlert(getT('auth.help'))"></button>
