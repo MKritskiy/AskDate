@@ -21,6 +21,16 @@ for (const q of ['mcp', 'MCP', 'Агенты', '  АГЕНТ   MCP ', 'connect m
 }
 assert.equal(commands('создать встречу')[0].key, 'day.createEvent');
 assert.equal(commands('пароль')[0].key, 'modal.profPassTitle');
+assert.equal(commands('сессии', null)[0].key, 'sessions.title');
+assert.equal(commands('устройства')[0].key, 'sessions.title');
+env.MiniApp = { url: 'https://t.me/AskDateAppBot?startapp', embedded: false, open() {} };
+for (const q of ['telegram', 'телеграм', 'mini app']) {
+    assert.ok(commands(q).some(c => c.key === 'telegram.open'));
+    assert.equal(commands(q, null)[0].key, 'telegram.open');
+}
+env.MiniApp.embedded = true;
+assert.ok(!commands('telegram').some(c => c.key === 'telegram.open'));
+assert.equal(commands('telegram')[0].key, 'group.invite');
 assert.equal(commands('admin').length, 0);
 env.currentUserRole = 'Administrator';
 assert.equal(commands('админ')[0].key, 'nav.admin');
@@ -40,6 +50,7 @@ const comment = search.searchResult('comments', { ...event, isAllDay: true, comm
 assert.equal(comment.label, '<text>');
 assert.match(comment.detail, /Board games.*Friends.*весь день/);
 search.setLanguage('en');
+assert.equal(commands('sessions')[0].key, 'sessions.title');
 assert.equal(commands('агент')[0].label, 'MCP agents');
 assert.equal(commands('календарь')[0].key, 'nav.calendar');
 console.log('OK    Search commands, roles, languages, dates, event and comment context');

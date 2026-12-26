@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 const root = new URL('../Web/wwwroot/', import.meta.url);
 const script = file => readFileSync(new URL(file, root), 'utf8').replaceAll('\r\n', '\n');
 const icons = script('icons.js');
-const js = [script('app.js'), script('calendar-export.js'), script('search.js'), icons].join('\n');
+const js = [script('app.js'), script('calendar-export.js'), script('search.js'), script('telegram.js'), script('sessions.js'), icons].join('\n');
 const html = readFileSync(new URL('index.html', root), 'utf8');
 const css = readFileSync(new URL('style.css', root), 'utf8');
 

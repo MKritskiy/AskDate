@@ -18,7 +18,7 @@ namespace Users.Infrastructure.Services
             _configuration = configuration;
         }
 
-        public string GenerateToken(User user, int? profileId = null)
+        public string GenerateToken(User user, int? profileId, Guid sessionId)
         {
             // Short claim names keep the payload clean for clients;
             // JwtSecurityTokenHandler's inbound map still binds them to
@@ -27,6 +27,7 @@ namespace Users.Infrastructure.Services
             {
                 new("name", user.Email),
                 new("nameid", user.Id.ToString()!),
+                new("session_id", sessionId.ToString()),
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new("role", user.Role)
             };

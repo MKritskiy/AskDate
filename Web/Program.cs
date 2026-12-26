@@ -17,6 +17,9 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpClient(SessionValidator.Client, client => client.Timeout = TimeSpan.FromSeconds(5))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -33,12 +36,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         // SignalR passes the JWT in the query string (browsers can't set headers on WebSocket)
         options.Events = new JwtBearerEvents
         {
-            OnTokenValidated = context =>
-            {
-                if (!int.TryParse(context.Principal?.FindFirst("profileId")?.Value, out var profileId) || profileId <= 0)
-                    context.Fail("A profile is required.");
-                return Task.CompletedTask;
-            },
+            OnTokenValidated = SessionValidator.ValidateAsync,
+            OnChallenge = SessionValidator.ChallengeAsync,
             OnMessageReceived = context =>
             {
                 if (context.Request.Path.StartsWithSegments("/mcp"))
@@ -151,7 +150,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<GroupHub>("/hub");
+app.MapHub<GroupHub>("/hub", options => options.CloseOnAuthenticationExpiration = true);
 app.MapMcp("/mcp");
 app.MapGet("/api/calendar/config", (IConfiguration configuration) =>
     new { googleClientId = configuration["Calendar:GoogleClientId"] ?? "" });

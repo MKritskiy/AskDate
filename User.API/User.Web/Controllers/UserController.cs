@@ -12,10 +12,30 @@ namespace Users.Web.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class UserController(IUserService UserService, ILogger<UserController> Logger) : ControllerBase
+    public class UserController(IUserService UserService, ISessionRepository Sessions, ILogger<UserController> Logger) : ControllerBase
     {
         private int RequesterUserId => int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) ? id : 0;
         private bool RequesterIsAdmin => User.IsInRole(Roles.Administrator);
+        private Guid CurrentSessionId => Guid.Parse(User.FindFirstValue("session_id")!);
+
+        [HttpGet("sessions")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> ListSessions() =>
+            Ok(await Sessions.ListAsync(RequesterUserId, CurrentSessionId));
+
+        [HttpDelete("sessions/{id:guid}")]
+        public async Task<IActionResult> EndSession(Guid id)
+        {
+            if (id == CurrentSessionId) return BadRequest("Use logout for the current session.");
+            return await Sessions.RevokeAsync(RequesterUserId, CurrentSessionId, id) > 0 ? NoContent() : NotFound();
+        }
+
+        [HttpDelete("sessions/others")]
+        public async Task<IActionResult> EndOtherSessions()
+        {
+            await Sessions.RevokeAsync(RequesterUserId, CurrentSessionId, null);
+            return NoContent();
+        }
 
         private IActionResult InternalError(Exception ex)
         {
@@ -104,9 +124,12 @@ namespace Users.Web.Controllers
         }
 
         [HttpPost("logout")]
+        [AllowAnonymous]
         public async Task<IActionResult> Logout([FromBody] RefreshTokenDto dto)
         {
-            await UserService.LogoutAsync(RequesterUserId, dto.RefreshToken);
+            // After access expiry only the matching refresh credential can end its own session.
+            if (string.IsNullOrWhiteSpace(dto.RefreshToken)) return BadRequest();
+            await Sessions.LogoutAsync(User.Identity?.IsAuthenticated == true ? CurrentSessionId : null, dto.RefreshToken);
             return NoContent();
         }
 

@@ -11,7 +11,6 @@ namespace Users.Application.Interfaces
         Task<AfterAuthDto> Login(LoginDto loginDto);
         Task<int> CreateUser(User user);
         Task<int> UpdateUser(int userId, UpdateUserDto update, int requesterUserId);
-        Task LogoutAsync(int userId, string refreshToken);
         Task<int> DeleteUser(int userId, int requesterUserId, bool requesterIsAdmin);
         Task GenerateAndSendConfiramtionCode(string? email = null, string? phone = null);
         Task<AfterAuthDto> ConfirmEmail(string email, string code);

@@ -13,7 +13,5 @@ namespace Users.Domain.Entities
         public Profile? Profile { get; set; }
         public string Role { get; set; } = Roles.User;
         public bool Verified { get; set; } = false;
-        public string? RefreshToken { get; set; }
-        public DateTime? RefreshTokenExpiry { get; set; }
     }
 }
