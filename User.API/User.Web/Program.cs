@@ -22,6 +22,8 @@ logger.Information("Starting web host");
 
 builder.AddLoggerConfigs();
 builder.Services.AddControllers();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped(sp => SessionDeviceInfo.FromRequest(sp.GetRequiredService<IHttpContextAccessor>().HttpContext!.Request));
 
 
 builder.Services.AddCors(options =>
@@ -45,14 +47,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             OnTokenValidated = async context =>
             {
                 var identity = (ClaimsIdentity)context.Principal!.Identity!;
-                if (!int.TryParse(identity.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id))
+                if (!int.TryParse(identity.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id)
+                    || !Guid.TryParse(identity.FindFirst("session_id")?.Value, out var sessionId))
                 {
                     context.Fail("Missing identity.");
                     return;
                 }
-                var users = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
-                var user = await users.GetByIdAsync(id);
-                if (user == null || !user.Verified)
+                var sessions = context.HttpContext.RequestServices.GetRequiredService<ISessionRepository>();
+                var user = await sessions.AuthenticateAsync(id, sessionId);
+                if (user == null)
                 {
                     context.Fail("Account not available.");
                     return;

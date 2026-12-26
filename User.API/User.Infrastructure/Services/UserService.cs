@@ -9,6 +9,7 @@ namespace Users.Infrastructure.Services
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepository;
+        private readonly ISessionRepository _sessions;
         private readonly IProfileRepository _profileRepository;
         private readonly ITokenService _tokenService;
         private readonly IEncrypt _encrypt;
@@ -17,6 +18,7 @@ namespace Users.Infrastructure.Services
         private readonly INotificationQueueService _notificationQueue;
 
         public UserService(IUserRepository userRepository,
+                           ISessionRepository sessions,
                            IProfileRepository profileRepository,
                            ITokenService tokenService,
                            IEncrypt encrypt,
@@ -25,6 +27,7 @@ namespace Users.Infrastructure.Services
                            INotificationQueueService notificationQueue)
         {
             _userRepository = userRepository;
+            _sessions = sessions;
             _profileRepository = profileRepository;
             _tokenService = tokenService;
             _encrypt = encrypt;
@@ -41,14 +44,26 @@ namespace Users.Infrastructure.Services
 
         private async Task<AfterAuthDto> IssueTokensAsync(User user)
         {
-            var token = _tokenService.GenerateToken(user, await GetProfileIdAsync(user.Id ?? 0));
             var refreshToken = _tokenService.GenerateRefreshToken();
+            var sessionId = await _sessions.StartAsync(user, refreshToken);
+            return await BuildSessionAsync(user, sessionId, refreshToken);
+        }
 
-            user.RefreshToken = refreshToken;
-            user.RefreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+        private async Task<AfterAuthDto> BuildSessionAsync(User user, Guid sessionId, string refreshToken)
+        {
+            var userId = user.Id!.Value;
+            var token = _tokenService.GenerateToken(user, await GetProfileIdAsync(userId), sessionId);
+            return new AfterAuthDto { Token = token, RefreshToken = refreshToken, UserId = userId };
+        }
+
+        private async Task ChangePasswordAsync(User user, string password)
+        {
+            using var scope = General.Helpers.CreateTransactionScope();
+            user.Salt = General.Helpers.GenerateSalt();
+            user.Password = _encrypt.HashPassword(password, user.Salt);
             await _userRepository.UpdateAsync(user);
-
-            return new AfterAuthDto { Token = token, RefreshToken = refreshToken, UserId = user.Id ?? 0 };
+            await _sessions.PasswordChangedAsync(user.Id!.Value);
+            scope.Complete();
         }
 
         public async Task<int> CreateUser(User user)
@@ -165,13 +180,9 @@ namespace Users.Infrastructure.Services
                     throw new AuthorizationException("Incorrect current password.");
                 if (string.IsNullOrWhiteSpace(password) || password.Length is < 8 or > 256)
                     throw new InvalidOperationException("Password must contain 8 to 256 characters.");
-                user.Salt = General.Helpers.GenerateSalt();
-                user.Password = _encrypt.HashPassword(password, user.Salt);
-                // Any password change revokes other sessions
-                user.RefreshToken = null;
-                user.RefreshTokenExpiry = null;
+                await ChangePasswordAsync(user, password);
             }
-            await _userRepository.UpdateAsync(user);
+            else await _userRepository.UpdateAsync(user);
             return user.Id ?? 0;
         }
 
@@ -188,29 +199,12 @@ namespace Users.Infrastructure.Services
             return userId;
         }
 
-        public async Task LogoutAsync(int userId, string refreshToken)
-        {
-            var user = await _userRepository.GetByIdAsync(userId);
-            if (user == null || user.RefreshToken != refreshToken) return;
-            user.RefreshToken = null;
-            user.RefreshTokenExpiry = null;
-            await _userRepository.UpdateAsync(user);
-        }
-
         public async Task<AfterAuthDto> RefreshTokenAsync(string refreshToken)
         {
             if (string.IsNullOrWhiteSpace(refreshToken)) throw new AuthorizationException();
-            var users = await _userRepository.Get(u => u.RefreshToken == refreshToken);
-            var user = users.FirstOrDefault();
-
-            if (user == null || user.Id == null)
-                throw new AuthorizationException("Invalid refresh token");
-
-            if (user.RefreshTokenExpiry == null || user.RefreshTokenExpiry < DateTime.UtcNow)
-                throw new AuthorizationException("Refresh token expired");
-
-            // Rotate tokens (also re-embeds the current profileId claim)
-            return await IssueTokensAsync(user);
+            var nextToken = _tokenService.GenerateRefreshToken();
+            var (user, sessionId) = await _sessions.RotateAsync(refreshToken, nextToken);
+            return await BuildSessionAsync(user, sessionId, nextToken);
         }
 
         // --- Admin operations ---
@@ -241,12 +235,7 @@ namespace Users.Infrastructure.Services
             if (password.Length is < 8 or > 256)
                 throw new InvalidOperationException("Password must contain 8 to 256 characters.");
 
-            user.Salt = General.Helpers.GenerateSalt();
-            user.Password = _encrypt.HashPassword(password, user.Salt);
-            // Revoke all active sessions of that user
-            user.RefreshToken = null;
-            user.RefreshTokenExpiry = null;
-            await _userRepository.UpdateAsync(user);
+            await ChangePasswordAsync(user, password);
 
             return password;
         }

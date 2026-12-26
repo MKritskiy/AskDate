@@ -1,6 +1,9 @@
 // Actions share a 24px grid and a single stroke. Labels come from the same
 // translation as the accessible name, including for controls rendered after login.
 const actionPaths = {
+    devices: 'M12 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1M6 21h6m-2-4v4M17 9h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM18 18h1',
+    telegram: 'M21 3 2 10.5l5 2L17 7l-7.5 7 7.8 6.1c.7.5 1.3.2 1.5-.7L22 4.1c.2-1-.3-1.4-1-1.1ZM9.5 14l-.3 5.3 3.2-3',
+    refresh: 'M20 5v5h-5M4 19v-5h5M5 8a8 8 0 0 1 15 2M4 14a8 8 0 0 0 15 2',
     search: 'M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0Zm-2 5.5 5 5',
     calendar: 'M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 2v4m10-4v4M3 9h18M8 14h2m4 0h2',
     comment: 'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2zM7 9h10M7 13h6',

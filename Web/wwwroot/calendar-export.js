@@ -112,6 +112,7 @@ function setupCalendarTransfer() {
 }
 
 function prepareGoogle() {
+    if (MiniApp.embedded) return; // Use the external calendar link in a Telegram WebView.
     if (!googleClientId || document.getElementById('googleIdentity')) return;
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';

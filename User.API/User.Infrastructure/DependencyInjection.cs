@@ -19,6 +19,7 @@ namespace Users.Infrastructure
             // services.AddSingleton<IConnectionMultiplexer>(redis);
 
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<ISessionRepository, SessionRepository>();
             services.AddScoped<IProfileRepository, ProfileRepository>();
 
             services.AddScoped<IUserService, UserService>();

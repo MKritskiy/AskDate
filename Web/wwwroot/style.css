@@ -1559,3 +1559,68 @@ body:has(#searchDialog[open]) { overflow: hidden; }
   #accountBtn .realtime-status { left: 24px; }
   .search-filters button { font-size: 11px; padding-inline: 3px; }
 }
+
+/* Device history lives inside the existing profile, alongside password changes. */
+#sessionsSection { margin: 18px 0 0; }
+.session-heading { margin-top: 6px; }
+.session-heading h4 { margin: 0; }
+.session-heading .flex-row { gap: 2px; }
+.session-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  gap: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.session-list li + li { border-top: 1px solid var(--bg-elevated); }
+.session-list li div > span { display: block; font-size: 12px; color: var(--text-secondary); }
+.session-list strong { font-weight: 600; }
+.session-list .role-badge { color: var(--success); background: #69d6ad14; flex-shrink: 0; }
+#sessionHistory { margin-top: 10px; }
+#sessionHistory summary { font-size: 13px; color: var(--text-secondary); }
+#openTelegram, #shareTelegram { color: #75baf6; }
+.navbar:has(#navMenu:not(.hidden)) #openTelegram { display: none; }
+
+/* The system edges and Telegram's controls each reserve part of the WebView. */
+.mini-app {
+  --edge-top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --edge-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --edge-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px),
+    calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px)),
+    calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px)));
+  --view-height: min(100dvh, var(--tg-viewport-stable-height, 100dvh));
+  --content-height: calc(var(--view-height) - var(--edge-top) - var(--edge-bottom));
+  scroll-padding: calc(var(--edge-top) + 10px) 0 calc(var(--edge-bottom) + 10px);
+}
+.mini-app body { padding: var(--edge-top) var(--edge-x) var(--edge-bottom); }
+.mini-app #notifyToggleBtn { display: none; }
+.mini-app .container { padding-top: 10px; }
+.mini-app .navbar { min-height: 48px; padding-block: 4px; }
+.mini-app .auth-container { margin-top: clamp(18px, 6dvh, 60px); }
+.mini-app .modal, .mini-app #dayPanel {
+  top: calc(var(--edge-top) + var(--content-height) / 2);
+  max-height: calc(var(--content-height) - 24px);
+  max-width: calc(100% - var(--edge-x) * 2 - 20px);
+}
+.mini-app .modal:not(.modal-wide) { width: min(460px, calc(100% - 24px)); }
+.mini-app .modal-wide { width: min(840px, calc(100% - 24px)); }
+.mini-app #searchDialog {
+  top: calc(var(--edge-top) + 10px);
+  max-height: calc(min(var(--view-height), var(--search-height, 100dvh)) - var(--edge-top) - var(--edge-bottom) - 20px);
+  width: min(640px, calc(100% - var(--edge-x) * 2 - 20px));
+}
+.mini-app .app-dialog-overlay { padding: calc(var(--edge-top) + 12px) calc(var(--edge-x) + 12px) calc(var(--edge-bottom) + 12px); }
+.mini-app .app-dialog { max-height: 100%; overflow-y: auto; }
+.mini-app .toast-host { bottom: calc(var(--edge-bottom) + 12px); }
+@media (max-width: 768px) {
+  .mini-app #dayPanel {
+    inset: auto var(--edge-x) max(0px, calc(100dvh - var(--view-height)));
+    width: auto;
+    max-width: none;
+    max-height: calc(var(--view-height) - var(--edge-top) - 8px);
+    padding-bottom: var(--edge-bottom);
+  }
+  .mini-app input:not([type=checkbox]), .mini-app textarea { font-size: 16px; }
+}

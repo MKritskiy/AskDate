@@ -92,7 +92,7 @@ function searchCommands(query, group) {
             switchTab('upcoming');
         }, name);
         add('agent.title', 'plug', agentAliases, openAgentModal, name);
-        add('group.invite', 'personPlus', 'добавить участника ссылка код qr invite link', showInviteQr, name);
+        add('group.invite', 'personPlus', 'добавить участника ссылка код qr invite link telegram телеграм', showInviteQr, name);
         add('group.settings', 'settings', 'участники группа переименовать удалить покинуть выйти отметки members leave rename remove', openGroupSettings, name);
         add('nav.calendar', 'calendar', 'расписание месяц просмотр view month', () => searchCalendar(), name);
         add('cal.today', 'calendar', 'день дата day date', () => searchOpenDay(todayStr()), name);
@@ -111,6 +111,9 @@ function searchCommands(query, group) {
     add('nav.createGroup', 'plus', 'новая группа добавить new group', () => openModal('createGroupModal'));
     add('nav.joinGroup', 'link', 'вступить группа код приглашение ссылка invite link code', () => openModal('joinGroupModal'));
     add('nav.profile', 'person', 'аккаунт имя фамилия настройки почта account settings name email', openProfileModal);
+    add('sessions.title', 'devices', 'сессии сессия сеансы выход устройства активные sessions devices sign out', () => openProfileModal(true));
+    if (window.MiniApp?.url && !MiniApp.embedded)
+        add('telegram.open', 'telegram', 'telegram телеграм тг mini app мини приложение', MiniApp.open);
     add('modal.profPassTitle', 'key', 'сменить изменить пароль безопасность change password security', async () => {
         await openProfileModal();
         if (el('profileModal').classList.contains('hidden')) return;
@@ -118,7 +121,8 @@ function searchCommands(query, group) {
         el('profCurrentPassword').focus();
     });
     if (isAdminUser()) add('nav.admin', 'shield', 'админ права роли admin roles users', openAdminModal);
-    add(notificationsEnabled() ? 'search.turnOff' : 'search.turnOn', 'bell', 'уведомления оповещения notifications alerts', toggleNotifications);
+    if (!window.MiniApp?.embedded)
+        add(notificationsEnabled() ? 'search.turnOff' : 'search.turnOn', 'bell', 'уведомления оповещения notifications alerts', toggleNotifications);
     add('search.language', 'language', 'язык английский русский language locale english russian', toggleLanguage);
     if (!group && query.length >= 2 && commandScore({ key: 'agent.title', aliases: agentAliases }, query)) {
         // A grant needs a group. Offer the two valid ways to get one.

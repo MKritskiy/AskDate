@@ -230,7 +230,7 @@ async function run() {
     const user = await registerAndLogin(userEmail);
     const userProfileId = await addProfile(user.token, user.userId, 'Us', 'Er');
     r = await api('/User/refresh', { method: 'POST', body: { refreshToken: user.refreshToken } });
-    const userToken = r.json.token;
+    let userToken = r.json.token;
     check('second user role = User', decodeJwt(userToken).role === 'User', decodeJwt(userToken).role);
     check('second user has profileId claim', String(decodeJwt(userToken).profileId) === String(userProfileId));
 
@@ -439,8 +439,10 @@ async function run() {
     check('reset-password unknown user -> 400', r.status === 400, r.status);
     r = await api(`/User/${user.userId}/reset-password`, { method: 'PUT', token: adminToken, body: {} });
     check('reset-password generates password', r.status === 200 && typeof r.json?.password === 'string' && r.json.password.length >= 8, JSON.stringify(r.json));
+    check('admin reset blocks previous access to the calendar', (await api('/groups', U)).status === 401);
     r = await api('/User/login', { method: 'POST', body: { email: userEmail, password: r.json.password } });
     check('login with generated password', r.status === 200 && r.json?.token, r.status);
+    U.token = userToken = r.json.token;
     r = await api(`/User/${user.userId}/role`, { method: 'PUT', token: adminToken, body: { role: 'Administrator' } });
     check('promote user to admin', r.status === 200, r.status);
     r = await api(`/User/${user.userId}/role`, { method: 'PUT', token: adminToken, body: { role: 'User' } });
@@ -465,6 +467,40 @@ async function run() {
     })).status === 400);
     check('admin cannot delete self', (await api('/User/delete/' + admin.userId, { ...ADM, method: 'DELETE' })).status === 403);
     const current = { token: session.token };
+    const sessions = '/User/sessions';
+    const login = async () => (await api('/User/login', { method: 'POST', body: { email: signup.email, password } })).json;
+    const refresh = refreshToken => api('/User/refresh', { method: 'POST', body: { refreshToken } });
+    const other = await login();
+    const third = await login();
+    const list = (await api(sessions, current)).json;
+    check('device list requires authentication', (await api(sessions)).status === 401);
+    check('separate login per device, current session first', list.length === 3 && list[0].current &&
+        list.filter(s => s.current).length === 1 && list.every(s => !s.endedAt));
+    check('session metadata never returns credentials', !/token|hash|password|salt/i.test(JSON.stringify(list)));
+    const otherId = decodeJwt(other.token).session_id;
+    const revoke = (who, target) => api(sessions + '/' + target, { ...who, method: 'DELETE' });
+    check('cannot end current session with remote logout', (await revoke(current, list[0].id)).status === 400);
+    check('cannot end another account session, even as admin', (await revoke(ADM, otherId)).status === 404);
+    const results = await Promise.all([refresh(other.refreshToken), refresh(other.refreshToken)]);
+    const rotated = results.find(reply => reply.status === 200)?.json;
+    check('single-use refresh keeps the same device', rotated && decodeJwt(rotated.token).session_id === otherId &&
+        results.some(reply => reply.status === 401));
+    check('revoke one other session', (await revoke(current, otherId)).status === 204);
+    check('ended session cannot read profile or calendar', (await api('/User/me', rotated)).status === 401 &&
+        (await api('/groups', rotated)).status === 401);
+    check('ended session cannot refresh', (await refresh(rotated.refreshToken)).status === 401);
+    check('another session is unaffected', (await api('/groups', third)).status === 200);
+    check('end all others keeps current session', (await revoke(current, 'others')).status === 204 &&
+        (await api('/User/me', third)).status === 401 && (await api('/User/me', current)).status === 200);
+    const history = (await api(sessions, current)).json;
+    check('remote logout retained in history', history.filter(s => s.endedAt && s.endReason === 'revoked').length === 2);
+    const idle = await login();
+    const idleBody = { refreshToken: idle.refreshToken };
+    check('sign out after access expiry only ends the matching refresh session',
+        (await api('/User/logout', { method: 'POST', body: idleBody })).status === 204 &&
+        (await refresh(idle.refreshToken)).status === 401 && (await api('/User/me', current)).status === 200);
+    check('local sign out is recorded in history', (await api(sessions, current)).json.some(s =>
+        s.id === decodeJwt(idle.token).session_id && s.endedAt && s.endReason === 'logout'));
     const rolePath = '/User/' + session.userId + '/role';
     await api(rolePath, { ...ADM, method: 'PUT', body: { role: 'Administrator' } });
     check('granted role immediately visible', (await api('/User/me', current)).json.role === 'Administrator');
@@ -475,10 +511,13 @@ async function run() {
     });
     check('current password is checked', (await update('incorrect')).status === 403);
     check('password updated with current password', (await update(password)).status === 200);
+    check('password change revokes access and refresh', (await api('/groups', current)).status === 401 &&
+        (await refresh(session.refreshToken)).status === 401);
     const fresh = (await api('/User/login', { method: 'POST', body: { email: signup.email, password: password + '2' } })).json;
     const body = { refreshToken: fresh.refreshToken };
     await api('/User/logout', { token: fresh.token, method: 'POST', body });
     check('sign out invalidates refresh', (await api('/User/refresh', { method: 'POST', body })).status === 401);
+    check('sign out invalidates access', (await api('/User/me', fresh)).status === 401);
 
     const eventsPath = '/groups/' + groupId + '/notes';
     for (const isAllDay of [true, false]) {

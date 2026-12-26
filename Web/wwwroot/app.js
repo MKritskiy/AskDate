@@ -121,6 +121,29 @@ const translations = {
         'reg.toLogin': 'Войти',
         'sidebar.title': 'Мои группы',
         'group.invite': 'Пригласить в группу',
+        'telegram.open': 'Открыть в Telegram',
+        'telegram.invite': 'Отправить приглашение в Telegram',
+        'telegram.home': 'На главный экран',
+        'telegram.join': 'Вступить в группу «{name}»?',
+        'sessions.title': 'Устройства и сеансы',
+        'sessions.active': 'Активные сеансы',
+        'sessions.history': 'Завершённые сеансы',
+        'sessions.current': 'Это устройство',
+        'sessions.unknown': 'Устройство не определено',
+        'sessions.refresh': 'Обновить список сеансов',
+        'sessions.end': 'Завершить сеанс',
+        'sessions.endOthers': 'Завершить все другие сеансы',
+        'sessions.confirm': 'Завершить сеанс «{device}» от {time}? Для доступа с того устройства потребуется снова войти.',
+        'sessions.confirmOthers': 'Выйти из AskDate на всех других устройствах? Текущий сеанс останется активным.',
+        'sessions.started': 'Вход {time}',
+        'sessions.seen': 'Активность {time}',
+        'sessions.logout': 'Выход',
+        'sessions.expired': 'Срок истёк',
+        'sessions.password': 'Пароль изменён',
+        'sessions.revoked': 'Завершён удалённо',
+        'sessions.done': 'Сеанс завершён',
+        'sessions.othersDone': 'Другие сеансы завершены',
+        'sessions.failed': 'Не удалось обновить сеансы. Повторите попытку.',
         'group.copyLink': 'Скопировать приглашение',
         'group.qr': 'QR-код',
         'group.settings': 'Настройки группы',
@@ -482,6 +505,29 @@ const translations = {
         'reg.toLogin': 'Login',
         'sidebar.title': 'My Groups',
         'group.invite': 'Invite to group',
+        'telegram.open': 'Open in Telegram',
+        'telegram.invite': 'Share invitation in Telegram',
+        'telegram.home': 'Add to Home Screen',
+        'telegram.join': 'Join “{name}”?',
+        'sessions.title': 'Devices and sessions',
+        'sessions.active': 'Active sessions',
+        'sessions.history': 'Ended sessions',
+        'sessions.current': 'This device',
+        'sessions.unknown': 'Unknown device',
+        'sessions.refresh': 'Refresh sessions',
+        'sessions.end': 'End session',
+        'sessions.endOthers': 'End all other sessions',
+        'sessions.confirm': 'End the session on {device} started {time}? That device will need to sign in again.',
+        'sessions.confirmOthers': 'Sign out of AskDate on all other devices? This session will stay active.',
+        'sessions.started': 'Signed in {time}',
+        'sessions.seen': 'Last active {time}',
+        'sessions.logout': 'Signed out',
+        'sessions.expired': 'Expired',
+        'sessions.password': 'Password changed',
+        'sessions.revoked': 'Signed out remotely',
+        'sessions.done': 'Session ended',
+        'sessions.othersDone': 'Other sessions ended',
+        'sessions.failed': 'Could not update sessions. Please try again.',
         'group.copyLink': 'Copy invite link',
         'group.qr': 'QR code',
         'group.settings': 'Group settings',
@@ -952,7 +998,9 @@ function resetAppState() {
 }
 
 function clearSession() {
+    if (!el('customDialogOverlay').classList.contains('hidden')) el('customDialogCancel').click();
     closeAllModals();
+    SessionPanel.reset();
     pendingProfile = null;
     clearCalendarSession();
     adminUsers = [];
@@ -970,10 +1018,11 @@ function clearSession() {
 }
 
 function forceLogout(showMessage) {
+    if (!window.token) return;
     clearSession();
     showView('loginView');
     if (showMessage) {
-        appAlert(currentLang === 'ru' ? 'Сессия истекла. Пожалуйста, войдите заново.' : 'Session expired. Please log in again.');
+        appAlert(currentLang === 'ru' ? 'Сеанс завершён. Войдите в AskDate снова.' : 'Session ended. Please sign in again.');
     }
 }
 
@@ -1012,14 +1061,12 @@ async function refreshSession() {
     localStorage.setItem(REFRESH_LOCK_KEY, String(Date.now()));
     try {
         try {
-            const res = await fetch(`${USERS_API_URL}/User/refresh`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ refreshToken })
-            });
+            const res = await authRequest('/User/refresh', { refreshToken });
+            if (refreshToken !== window.refreshToken) return !!window.token;
             if (!res.ok) return false;
 
             const data = await res.json();
+            if (refreshToken !== window.refreshToken) return !!window.token;
             window.token = data.token;
             window.refreshToken = data.refreshToken;
             localStorage.setItem('askdate_token', data.token);
@@ -1139,31 +1186,38 @@ document.addEventListener('DOMContentLoaded', () => {
     setupActionHints();
     setupCalendarTransfer();
     applyTranslations();
+    MiniApp.setup();
+    SessionPanel.setup();
 
-    const joinCode = new URLSearchParams(window.location.search).get('join');
-    if (joinCode) {
-        localStorage.setItem('pending_join', joinCode);
-        window.history.replaceState({}, document.title, window.location.pathname);
+    const url = new URL(location.href);
+    const joinCode = url.searchParams.get('join');
+    if (MiniApp.invite || joinCode) {
+        if (MiniApp.invite) {
+            sessionStorage.setItem('telegram_join', MiniApp.invite);
+            localStorage.removeItem('pending_join');
+        } else {
+            localStorage.setItem('pending_join', joinCode);
+            sessionStorage.removeItem('telegram_join');
+        }
+        url.searchParams.delete('join');
+        url.searchParams.delete('tgWebAppStartParam');
+        if (url.hash.includes('tgWebAppStartParam=')) {
+            const hash = new URLSearchParams(url.hash.slice(1));
+            hash.delete('tgWebAppStartParam');
+            url.hash = hash.toString();
+        }
+        window.history.replaceState({}, document.title, url);
     }
 
     el('upcomingSearch').addEventListener('input', debounce(() => renderUpcomingEvents(), 200));
     siteSearch = setupSearch();
     setupKeyboardShortcuts();
 
-    document.addEventListener('visibilitychange', async () => {
-        if (document.hidden || !window.token || !window.profileId) return;
-        const me = await usersApi('/User/me', 'GET', null, { silent: true });
-        if (!me || !window.token) return;
-        window.currentUserRole = me.role;
-        updateAdminVisibility();
-        if (!isAdminUser() && !el('adminModal').classList.contains('hidden')) closeAllModals();
-    });
-
     if (!window.token || !window.profileId) {
         showView('loginView');
         return;
     }
-    if (isTokenExpired(window.token) || !parseJwt(window.token)?.profileId) {
+    if (isTokenExpired(window.token) || !parseJwt(window.token)?.profileId || !parseJwt(window.token)?.session_id) {
         tryRefreshToken().then(refreshed => (refreshed ? checkAuth() : forceLogout(false)));
     } else {
         checkAuth();
@@ -1172,7 +1226,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 let modalTrigger = null;
 
-function openModal(id) {
+function openModal(id, initialFocus) {
     if (el('appOverlay').classList.contains('hidden')) modalTrigger = document.activeElement;
     closeDayPanel();
     toggleMobileMenuIfOpen();
@@ -1181,7 +1235,7 @@ function openModal(id) {
     const modal = el(id);
     modal.classList.remove('hidden');
     modal.scrollTop = 0;
-    const focusTarget = modal.querySelector('input:not([type=hidden]):not([disabled]):not([readonly]), select, textarea') || modal.querySelector('.close-btn');
+    const focusTarget = initialFocus || modal.querySelector('input:not([type=hidden]):not([disabled]):not([readonly]), select, textarea') || modal.querySelector('.close-btn');
     if (focusTarget) focusTarget.focus({ preventScroll: true });
 }
 
@@ -1199,7 +1253,8 @@ function showView(viewId) {
     ['loginView', 'registerView', 'finishView', 'mainView'].forEach(id => el(id).classList.toggle('hidden', id !== viewId));
     el('authView').classList.toggle('hidden', signedIn);
     el('navMenu').classList.toggle('hidden', !signedIn);
-    el('inviteNotice').classList.toggle('hidden', !localStorage.getItem('pending_join'));
+    el('inviteNotice').classList.toggle('hidden', !localStorage.getItem('pending_join') && !sessionStorage.getItem('telegram_join'));
+    el('openTelegram').classList.toggle('hidden', signedIn || MiniApp.embedded || !MiniApp.url);
     toggleMobileMenuIfOpen();
     resetPasswordVisibility(el('authView'));
     el('authView').querySelectorAll('input[type=password]').forEach(input => { input.value = ''; });
@@ -1250,6 +1305,7 @@ async function request(base, endpoint, method, body, opts) {
 async function sendRequest(base, endpoint, method, body, opts) {
     if (!await ensureFreshToken()) return { ok: false, status: 0 };
 
+    const profileId = window.profileId;
     const headers = { 'Authorization': `Bearer ${window.token}` };
     const options = { method, headers, signal: opts.signal };
     if (body !== null && body !== undefined) {
@@ -1258,11 +1314,16 @@ async function sendRequest(base, endpoint, method, body, opts) {
     }
 
     let response = await fetch(`${base}${endpoint}`, options);
-    if (opts.signal?.aborted) return { ok: false, status: 0 };
+    if (opts.signal?.aborted || !window.token || profileId !== window.profileId) return { ok: false, status: 0 };
     if (response.status === 401) {
-        if (!await tryRefreshToken()) { forceLogout(true); return { ok: false, status: 401 }; }
+        if (headers.Authorization === 'Bearer ' + window.token && !await tryRefreshToken()) {
+            forceLogout(true);
+            return { ok: false, status: 401 };
+        }
+        if (!window.token || profileId !== window.profileId) return { ok: false, status: 0 };
         headers['Authorization'] = `Bearer ${window.token}`;
         response = await fetch(`${base}${endpoint}`, options);
+        if (headers.Authorization !== 'Bearer ' + window.token) return { ok: false, status: 0 };
         if (response.status === 401) { forceLogout(true); return { ok: false, status: 401 }; }
     }
 
@@ -1329,8 +1390,9 @@ async function submitForm(id, action) {
 
 function authRequest(path, body, token) {
     const headers = { 'Content-Type': 'application/json' };
+    if (MiniApp.embedded) headers['X-AskDate-Client'] = 'telegram';
     if (token) headers.Authorization = 'Bearer ' + token;
-    return fetch(USERS_API_URL + path, { method: 'POST', headers, body: JSON.stringify(body) });
+    return fetch(USERS_API_URL + path, { method: 'POST', headers, body: JSON.stringify(body), keepalive: path === '/User/logout' });
 }
 
 let pendingProfile = null;
@@ -1427,6 +1489,13 @@ async function checkAuth() {
     }
 
     const groups = await fetchGroups();
+    const telegramInvite = sessionStorage.getItem('telegram_join');
+    if (telegramInvite && groups && window.token) {
+        sessionStorage.removeItem('telegram_join');
+        const existing = groups.find(group => group.inviteLink === telegramInvite);
+        if (existing) return loadGroup(existing.id);
+        if (await joinGroupByCode(telegramInvite, { confirm: true })) return;
+    }
     const savedGroupId = localStorage.getItem('askdate_currentGroupId');
     if (groups?.length && !window.currentGroupId) {
         const saved = groups.find(g => String(g.id) === savedGroupId);
@@ -1626,6 +1695,7 @@ function renderGroupHeader(group) {
         el('saveGroupNameBtn').classList.add('hidden');
     }
     el('groupInviteLink').value = window.location.origin + '/?join=' + encodeURIComponent(group.inviteLink);
+    MiniApp.setInvite(group.inviteLink);
     const members = group.participants || [];
     el('groupParticipantCount').innerText = tF('group.count', { n: members.length });
     renderGroupAvatars(members);
@@ -1738,17 +1808,22 @@ function showInviteQr() {
 function joinCodeFromInput(value) {
     const text = String(value || '').trim();
     if (!text) return '';
+    if (text.includes('startapp=')) return MiniApp.inviteFromLink(text);
     if (text.includes('join=')) {
         return new URLSearchParams(text.slice(text.indexOf('?'))).get('join') || '';
     }
     return text;
 }
 
-async function joinGroupByCode(code, opts = {}) {
-    const group = await apiCall(`/groups/invite/${encodeURIComponent(code)}`, 'GET', null, opts);
-    if (!group) return false;
+async function joinGroupByCode(code, { confirm = false } = {}) {
+    const group = await apiCall(`/groups/invite/${encodeURIComponent(code)}`, 'GET', null, { silent: true });
+    if (!group) {
+        showToast(getT(window._lastApiStatus === 404 ? 'js.badLink' : 'js.networkError'), 'error');
+        return false;
+    }
+    if (confirm && !await appConfirm(tF('telegram.join', { name: group.name }))) return false;
 
-    const joined = await apiCall(`/groups/${group.id}/participants`, 'POST', { inviteLink: code }, opts);
+    const joined = await apiCall(`/groups/${group.id}/participants`, 'POST', { inviteLink: code });
     if (joined === false) return false;
 
     await fetchGroups();
@@ -3867,11 +3942,12 @@ function ensureRealtime() {
     if (window._hubConn) return;
 
     const connection = new signalR.HubConnectionBuilder()
-        .withUrl('/hub', { accessTokenFactory: () => window.token })
+        .withUrl('/hub', { accessTokenFactory: async () => window.token && await ensureFreshToken() ? window.token : '' })
         .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
         .configureLogging(signalR.LogLevel.Error)
         .build();
     window._hubConn = connection;
+    connection.on('sessionsChanged', SessionPanel.check);
 
     connection.on('notesChanged', () => {
         realtimeNotify(getT('notif.newNotes'));
@@ -3903,6 +3979,7 @@ function ensureRealtime() {
         fetchGroups();
     });
     connection.onclose(() => {
+        if (window._hubConn !== connection) return;
         setRealtimeStatus(false);
         scheduleFallbackPoll();
     });
@@ -4059,13 +4136,14 @@ function jwtEmail() {
     return (payload && (payload.name || payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'])) || '';
 }
 
-async function openProfileModal() {
+async function openProfileModal(showSessions = false) {
     const profile = await usersApi(`/Profile/${window.profileId}`, 'GET', null, { silent: true });
     if (!profile) return appAlert(getT('js.profLoadFail'));
 
     el('profFirstName').value = profile.firstName || '';
     el('profLastName').value = profile.lastName || '';
     el('passwordSection').open = false;
+    SessionPanel.reset();
     resetPasswordVisibility(el('passwordForm'));
     el('passwordForm').reset();
     el('profileModal').querySelectorAll('.form-error').forEach(node => { node.textContent = ''; });
@@ -4080,7 +4158,9 @@ async function openProfileModal() {
     el('profRoleBadge').classList.toggle('hidden', !isAdminUser());
     el('disconnectCalendar').classList.toggle('hidden', !hasCalendarSession());
 
-    openModal('profileModal');
+    const summary = el('sessionsSection').querySelector('summary');
+    openModal('profileModal', showSessions || MiniApp.embedded ? summary : null);
+    if (showSessions) el('sessionsSection').open = true;
 }
 
 function saveProfile() {
@@ -4106,7 +4186,7 @@ function changePassword() {
             { password, currentPassword }, { silent: true });
         if (!updated) return getT(window._lastApiStatus === 403 ? 'auth.invalidCurrent' : 'js.profFail');
         closeAllModals();
-        // The password change invalidates the old refresh token.
+        // The password change invalidates every session, including the current hub connection.
         try {
             const response = await authRequest('/User/login', { email: window.currentUserEmail || jwtEmail(), password });
             if (!response.ok) throw new Error();
@@ -4115,6 +4195,11 @@ function changePassword() {
             window.refreshToken = session.refreshToken;
             localStorage.setItem('askdate_token', session.token);
             localStorage.setItem('askdate_refresh_token', session.refreshToken);
+            SessionPanel.notify();
+            const group = desiredRealtimeGroup;
+            stopRealtime();
+            desiredRealtimeGroup = group;
+            ensureRealtime();
         } catch {
             forceLogout(true);
         }

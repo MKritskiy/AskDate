@@ -11,6 +11,9 @@ namespace AskDate.Web.Hubs;
 [Authorize]
 public class GroupHub(IParticipantRepository participantRepository) : Hub
 {
+    // This is a hint to re-check credentials. Only the authenticated user's own clients receive it.
+    public Task SessionsChanged() => Clients.User(Context.UserIdentifier!).SendAsync("sessionsChanged");
+
     public async Task JoinGroup(int groupId)
     {
         var profileId = PrincipalExtensions.GetProfileId(Context.GetHttpContext()!);
