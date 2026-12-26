@@ -46,6 +46,9 @@ actionPaths.personMinus = actionPaths.person + 'M16 9h6';
 actionPaths.personCheck = actionPaths.person + 'M16 9l2 2 4-5';
 
 function actionIcon(name) {
+    if (name === 'vk') return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        <path d="M1 6h3.8c.3 4.7 2.4 7 4.1 7.5V6h3.6v4.3c1.7-.2 3.6-2.2 4.2-4.3h3.6c-.5 2.6-2.5 4.7-4 5.6 1.5.7 4 2.5 5.1 6.4h-4c-.8-2.4-2.6-4.3-4.9-4.5V18h-.4C5.1 18 1.6 13.2 1 6Z"/>
+    </svg>`;
     // The calendar page distinguishes Google from downloading an iCalendar file.
     if (name === 'google') return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#fff" d="M5 5h14v14H5z"/>

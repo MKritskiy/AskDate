@@ -1,4 +1,37 @@
-let currentLang = localStorage.getItem('askdate_lang') || 'ru';
+// Browsers can deny persistent storage in a cross-site iframe. Keep that session in memory.
+let storageNamespace = window.MiniApp?.client === 'vk' ? null : '';
+function clientStorage(type) {
+    const fallback = new Map();
+    let area;
+    try { area = window[type]; } catch { /* blocked third-party storage */ }
+    return {
+        getItem(name) {
+            if (storageNamespace == null) return null;
+            const key = storageNamespace + name;
+            try { return area ? area.getItem(key) : fallback.get(key) ?? null; }
+            catch { area = null; return null; }
+        },
+        setItem(name, value) {
+            if (storageNamespace == null) return;
+            const key = storageNamespace + name;
+            fallback.set(key, String(value));
+            try { area?.setItem(key, value); } catch { area = null; }
+        },
+        removeItem(name) {
+            const key = storageNamespace + name;
+            fallback.delete(key);
+            try { area?.removeItem(key); } catch { area = null; }
+        },
+        eventKey(event) {
+            if (!area || event.storageArea !== area || storageNamespace == null || !event.key?.startsWith(storageNamespace)) return '';
+            return event.key.slice(storageNamespace.length);
+        }
+    };
+}
+
+const appStorage = clientStorage('localStorage');
+const tabStorage = clientStorage('sessionStorage');
+let currentLang = appStorage.getItem('askdate_lang') || 'ru';
 
 const translations = {
     'ru': {
@@ -124,7 +157,19 @@ const translations = {
         'telegram.open': 'Открыть в Telegram',
         'telegram.invite': 'Отправить приглашение в Telegram',
         'telegram.home': 'На главный экран',
-        'telegram.join': 'Вступить в группу «{name}»?',
+        'invite.confirm': 'Вступить в группу «{name}»?',
+        'vk.open': 'Открыть ВКонтакте',
+        'vk.login': 'Вход из ВКонтакте подтверждён. Используйте логин и пароль от AskDate.',
+        'vk.invite': 'Отправить приглашение ВКонтакте',
+        'vk.copy': 'Скопировать приглашение для ВКонтакте',
+        'vk.copied': 'Ссылка для ВКонтакте скопирована',
+        'vk.favorite': 'Добавить в избранное VK',
+        'vk.shareFailed': 'Не удалось поделиться. Скопируйте ссылку на группу.',
+        'vk.loading': 'Проверяем запуск из ВКонтакте…',
+        'vk.invalid': 'Ссылка для входа устарела или недействительна. Закройте окно и откройте AskDate заново из ВКонтакте.',
+        'vk.unavailable': 'Подключение ВКонтакте ещё не настроено на сервере AskDate.',
+        'vk.network': 'Не удалось проверить запуск. Проверьте соединение и попробуйте ещё раз.',
+        'vk.retry': 'Повторить',
         'sessions.title': 'Устройства и сеансы',
         'sessions.active': 'Активные сеансы',
         'sessions.history': 'Завершённые сеансы',
@@ -508,7 +553,19 @@ const translations = {
         'telegram.open': 'Open in Telegram',
         'telegram.invite': 'Share invitation in Telegram',
         'telegram.home': 'Add to Home Screen',
-        'telegram.join': 'Join “{name}”?',
+        'invite.confirm': 'Join “{name}”?',
+        'vk.open': 'Open in VK',
+        'vk.login': 'VK launch verified. Use your AskDate login and password.',
+        'vk.invite': 'Share invitation in VK',
+        'vk.copy': 'Copy invitation for VK',
+        'vk.copied': 'VK invitation copied',
+        'vk.favorite': 'Add to VK favorites',
+        'vk.shareFailed': 'Unable to share. Copy the group link instead.',
+        'vk.loading': 'Verifying your VK launch…',
+        'vk.invalid': 'This link is invalid or has expired. Close this window and reopen AskDate from VK.',
+        'vk.unavailable': 'VK has not been configured on this AskDate server yet.',
+        'vk.network': 'Unable to verify launch. Check your connection and try again.',
+        'vk.retry': 'Try again',
         'sessions.title': 'Devices and sessions',
         'sessions.active': 'Active sessions',
         'sessions.history': 'Ended sessions',
@@ -807,7 +864,7 @@ function applyTranslations() {
 
 function toggleLanguage() {
     currentLang = currentLang === 'ru' ? 'en' : 'ru';
-    localStorage.setItem('askdate_lang', currentLang);
+    appStorage.setItem('askdate_lang', currentLang);
     applyTranslations();
     if (!window.token) return;
     if (!el('adminModal').classList.contains('hidden')) renderAdminUsers();
@@ -824,9 +881,9 @@ const USERS_API_URL = '/api';
 const MARK_FREE = 1;
 const MARK_BUSY = 2;
 
-window.token = localStorage.getItem('askdate_token') || '';
-window.profileId = localStorage.getItem('askdate_profileId') || '';
-window.refreshToken = localStorage.getItem('askdate_refresh_token') || '';
+window.token = '';
+window.profileId = '';
+window.refreshToken = '';
 window.currentGroupId = null;
 window.currentGroupCreatorId = null;
 window.currentGroup = null;   // GroupDto of the opened group (with participants)
@@ -1011,7 +1068,7 @@ function clearSession() {
     window.token = '';
     window.profileId = '';
     window.refreshToken = '';
-    ['askdate_token', 'askdate_profileId', 'askdate_refresh_token', 'askdate_currentGroupId'].forEach(key => localStorage.removeItem(key));
+    ['askdate_token', 'askdate_profileId', 'askdate_refresh_token', 'askdate_currentGroupId'].forEach(key => appStorage.removeItem(key));
     stopRealtime();
     updateAdminVisibility();
     resetAppState();
@@ -1034,7 +1091,7 @@ const REFRESH_LOCK_KEY = 'askdate_refresh_lock';
 
 // Takes the tokens another tab has stored; false when there are none
 function adoptStoredTokens() {
-    const token = localStorage.getItem('askdate_token');
+    const token = appStorage.getItem('askdate_token');
     if (!token) return false;
     if (window.profileId && String(parseJwt(token)?.profileId) !== String(window.profileId)) {
         location.reload();
@@ -1042,7 +1099,7 @@ function adoptStoredTokens() {
     }
 
     window.token = token;
-    window.refreshToken = localStorage.getItem('askdate_refresh_token') || window.refreshToken;
+    window.refreshToken = appStorage.getItem('askdate_refresh_token') || window.refreshToken;
     updateAdminVisibility();
     return true;
 }
@@ -1055,10 +1112,10 @@ async function tryRefreshToken() {
 async function refreshSession() {
     if (await waitForOtherTab()) return true;
 
-    const refreshToken = window.refreshToken || localStorage.getItem('askdate_refresh_token');
+    const refreshToken = window.refreshToken || appStorage.getItem('askdate_refresh_token');
     if (!refreshToken) return false;
 
-    localStorage.setItem(REFRESH_LOCK_KEY, String(Date.now()));
+    appStorage.setItem(REFRESH_LOCK_KEY, String(Date.now()));
     try {
         try {
             const res = await authRequest('/User/refresh', { refreshToken });
@@ -1069,8 +1126,8 @@ async function refreshSession() {
             if (refreshToken !== window.refreshToken) return !!window.token;
             window.token = data.token;
             window.refreshToken = data.refreshToken;
-            localStorage.setItem('askdate_token', data.token);
-            localStorage.setItem('askdate_refresh_token', data.refreshToken);
+            appStorage.setItem('askdate_token', data.token);
+            appStorage.setItem('askdate_refresh_token', data.refreshToken);
             updateAdminVisibility();
             return true;
         } catch (e) {
@@ -1078,16 +1135,16 @@ async function refreshSession() {
             return false;
         }
     } finally {
-        localStorage.removeItem(REFRESH_LOCK_KEY);
+        appStorage.removeItem(REFRESH_LOCK_KEY);
     }
 }
 
 // True when another tab refreshed the session in the meantime and this tab took over its tokens.
 // A lock older than ten seconds belongs to a tab that is gone: refresh on our own then.
 async function waitForOtherTab() {
-    const tokenBefore = localStorage.getItem('askdate_token');
+    const tokenBefore = appStorage.getItem('askdate_token');
     for (let waited = 0; waited < 8000; waited += 200) {
-        const lockedAt = Number(localStorage.getItem(REFRESH_LOCK_KEY) || 0);
+        const lockedAt = Number(appStorage.getItem(REFRESH_LOCK_KEY) || 0);
         if (!lockedAt || Date.now() - lockedAt > 10000) return false;
         await new Promise(resolve => setTimeout(resolve, 200));
         if (adoptStoredTokens() && window.token !== tokenBefore) return true;
@@ -1097,12 +1154,13 @@ async function waitForOtherTab() {
 
 // Another tab of this browser refreshed or ended the session: follow it
 window.addEventListener('storage', event => {
-    if (event.storageArea !== localStorage || !event.key || !event.key.startsWith('askdate_') || !window.token) return;
-    if (event.key === 'askdate_token' && !event.newValue) {
+    const key = appStorage.eventKey(event);
+    if (!key || !window.token) return;
+    if (key === 'askdate_token' && !event.newValue) {
         forceLogout(false); // logged out there
         return;
     }
-    if (event.key === 'askdate_token' || event.key === 'askdate_refresh_token') adoptStoredTokens();
+    if (key === 'askdate_token' || key === 'askdate_refresh_token') adoptStoredTokens();
 });
 
 // Refreshes the access token when needed; false means the user was logged out
@@ -1179,28 +1237,38 @@ document.addEventListener('click', event => {
     if (!event.target.closest('#accountBtn')) toggleMobileMenuIfOpen();
 });
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    if (MiniApp.client === 'vk') applyTranslations();
+    const account = await MiniApp.setup();
+    if (MiniApp.client === 'vk') {
+        if (!account) return;
+        storageNamespace = 'vk:' + account + ':';
+        currentLang = appStorage.getItem('askdate_lang') || currentLang;
+    }
+    window.token = appStorage.getItem('askdate_token') || '';
+    window.profileId = appStorage.getItem('askdate_profileId') || '';
+    window.refreshToken = appStorage.getItem('askdate_refresh_token') || '';
     fillTimeSelects();
     writeRangeForm('brush');
     writeRangeForm('panel');
     setupActionHints();
     setupCalendarTransfer();
     applyTranslations();
-    MiniApp.setup();
     SessionPanel.setup();
 
     const url = new URL(location.href);
-    const joinCode = url.searchParams.get('join');
+    const joinCode = MiniApp.client === 'vk' ? '' : url.searchParams.get('join');
     if (MiniApp.invite || joinCode) {
         if (MiniApp.invite) {
-            sessionStorage.setItem('telegram_join', MiniApp.invite);
-            localStorage.removeItem('pending_join');
+            tabStorage.setItem('mini_join', MiniApp.invite);
+            appStorage.removeItem('pending_join');
         } else {
-            localStorage.setItem('pending_join', joinCode);
-            sessionStorage.removeItem('telegram_join');
+            appStorage.setItem('pending_join', joinCode);
+            tabStorage.removeItem('mini_join');
         }
         url.searchParams.delete('join');
         url.searchParams.delete('tgWebAppStartParam');
+        if (MiniApp.client === 'vk') url.hash = '';
         if (url.hash.includes('tgWebAppStartParam=')) {
             const hash = new URLSearchParams(url.hash.slice(1));
             hash.delete('tgWebAppStartParam');
@@ -1253,7 +1321,7 @@ function showView(viewId) {
     ['loginView', 'registerView', 'finishView', 'mainView'].forEach(id => el(id).classList.toggle('hidden', id !== viewId));
     el('authView').classList.toggle('hidden', signedIn);
     el('navMenu').classList.toggle('hidden', !signedIn);
-    el('inviteNotice').classList.toggle('hidden', !localStorage.getItem('pending_join') && !sessionStorage.getItem('telegram_join'));
+    el('inviteNotice').classList.toggle('hidden', !appStorage.getItem('pending_join') && !tabStorage.getItem('mini_join'));
     el('openTelegram').classList.toggle('hidden', signedIn || MiniApp.embedded || !MiniApp.url);
     toggleMobileMenuIfOpen();
     resetPasswordVisibility(el('authView'));
@@ -1390,7 +1458,7 @@ async function submitForm(id, action) {
 
 function authRequest(path, body, token) {
     const headers = { 'Content-Type': 'application/json' };
-    if (MiniApp.embedded) headers['X-AskDate-Client'] = 'telegram';
+    if (MiniApp.client) headers['X-AskDate-Client'] = MiniApp.client;
     if (token) headers.Authorization = 'Bearer ' + token;
     return fetch(USERS_API_URL + path, { method: 'POST', headers, body: JSON.stringify(body), keepalive: path === '/User/logout' });
 }
@@ -1455,9 +1523,9 @@ function setTokens(token, profileId, refreshToken) {
     window.token = token;
     window.profileId = profileId;
     window.refreshToken = refreshToken || '';
-    localStorage.setItem('askdate_token', token);
-    localStorage.setItem('askdate_profileId', profileId);
-    if (refreshToken) localStorage.setItem('askdate_refresh_token', refreshToken);
+    appStorage.setItem('askdate_token', token);
+    appStorage.setItem('askdate_profileId', profileId);
+    if (refreshToken) appStorage.setItem('askdate_refresh_token', refreshToken);
     updateAdminVisibility();
     checkAuth();
 }
@@ -1472,7 +1540,7 @@ function logoutUser() {
 async function checkAuth() {
     if (!window.token || !window.profileId) { showView('loginView'); return; }
     window.profileId = String(parseJwt(window.token)?.profileId || window.profileId);
-    localStorage.setItem('askdate_profileId', window.profileId);
+    appStorage.setItem('askdate_profileId', window.profileId);
     if (!await ensureFreshToken()) return;
 
     showView('mainView');
@@ -1481,26 +1549,45 @@ async function checkAuth() {
     loadCalendarConfig();
     ensureRealtime();
 
-    const pendingJoin = localStorage.getItem('pending_join');
+    const pendingJoin = appStorage.getItem('pending_join');
     if (pendingJoin) {
-        localStorage.removeItem('pending_join');
+        appStorage.removeItem('pending_join');
         // joinGroupByCode refreshes the list and opens the group itself
         if (await joinGroupByCode(pendingJoin)) return;
     }
 
     const groups = await fetchGroups();
-    const telegramInvite = sessionStorage.getItem('telegram_join');
-    if (telegramInvite && groups && window.token) {
-        sessionStorage.removeItem('telegram_join');
-        const existing = groups.find(group => group.inviteLink === telegramInvite);
-        if (existing) return loadGroup(existing.id);
-        if (await joinGroupByCode(telegramInvite, { confirm: true })) return;
-    }
-    const savedGroupId = localStorage.getItem('askdate_currentGroupId');
+    if (await openMiniInvite(groups)) return;
+    const savedGroupId = appStorage.getItem('askdate_currentGroupId');
     if (groups?.length && !window.currentGroupId) {
         const saved = groups.find(g => String(g.id) === savedGroupId);
         await loadGroup((saved || groups[0]).id);
     }
+}
+
+let handlingInvite = false;
+
+async function receiveMiniInvite(code) {
+    if (handlingInvite || !el('customDialogOverlay').classList.contains('hidden')) return;
+    tabStorage.setItem('mini_join', code);
+    if (!window.token) {
+        el('inviteNotice').classList.remove('hidden');
+        return;
+    }
+    if (groupsLoaded) await openMiniInvite(await fetchGroups());
+}
+
+async function openMiniInvite(groups) {
+    const code = tabStorage.getItem('mini_join');
+    if (!code || !groups || !window.token || handlingInvite) return false;
+    tabStorage.removeItem('mini_join');
+    handlingInvite = true;
+    try {
+        const existing = groups.find(group => group.inviteLink === code);
+        if (!existing) return await joinGroupByCode(code, { confirm: true });
+        await loadGroup(existing.id);
+        return true;
+    } finally { handlingInvite = false; }
 }
 
 async function fetchCurrentUserName() {
@@ -1650,7 +1737,7 @@ async function loadGroup(id) {
     joinRealtimeGroup(id);
 
     window.currentGroupId = id;
-    localStorage.setItem('askdate_currentGroupId', id);
+    appStorage.setItem('askdate_currentGroupId', id);
     window.currentGroup = group;
     window.currentGroupCreatorId = group.creatorProfileId;
 
@@ -1694,8 +1781,9 @@ function renderGroupHeader(group) {
         el('editGroupNameInput').value = group.name;
         el('saveGroupNameBtn').classList.add('hidden');
     }
-    el('groupInviteLink').value = window.location.origin + '/?join=' + encodeURIComponent(group.inviteLink);
     MiniApp.setInvite(group.inviteLink);
+    el('groupInviteLink').value = (MiniApp.client === 'vk' && MiniApp.vk.inviteUrl()) ||
+        window.location.origin + '/?join=' + encodeURIComponent(group.inviteLink);
     const members = group.participants || [];
     el('groupParticipantCount').innerText = tF('group.count', { n: members.length });
     renderGroupAvatars(members);
@@ -1808,7 +1896,7 @@ function showInviteQr() {
 function joinCodeFromInput(value) {
     const text = String(value || '').trim();
     if (!text) return '';
-    if (text.includes('startapp=')) return MiniApp.inviteFromLink(text);
+    if (text.includes('startapp=') || text.includes('#join=')) return MiniApp.inviteFromLink(text);
     if (text.includes('join=')) {
         return new URLSearchParams(text.slice(text.indexOf('?'))).get('join') || '';
     }
@@ -1821,7 +1909,7 @@ async function joinGroupByCode(code, { confirm = false } = {}) {
         showToast(getT(window._lastApiStatus === 404 ? 'js.badLink' : 'js.networkError'), 'error');
         return false;
     }
-    if (confirm && !await appConfirm(tF('telegram.join', { name: group.name }))) return false;
+    if (confirm && !await appConfirm(tF('invite.confirm', { name: group.name }))) return false;
 
     const joined = await apiCall(`/groups/${group.id}/participants`, 'POST', { inviteLink: code });
     if (joined === false) return false;
@@ -1885,7 +1973,7 @@ function leaveGroupView(message) {
     window.selectedNote = null;
     window._currentDayDateStr = null;
     commentsCache.clear();
-    localStorage.removeItem('askdate_currentGroupId');
+    appStorage.removeItem('askdate_currentGroupId');
 
     closeDayPanel();
     if (groupId != null) leaveRealtimeGroup(groupId);
@@ -1902,7 +1990,7 @@ function leaveGroupView(message) {
 
 // The group can no longer be read: close it if it is open, and drop it from the remembered id
 async function forgetGroup(id) {
-    if (localStorage.getItem('askdate_currentGroupId') === String(id)) localStorage.removeItem('askdate_currentGroupId');
+    if (appStorage.getItem('askdate_currentGroupId') === String(id)) appStorage.removeItem('askdate_currentGroupId');
     if (String(id) !== String(window.currentGroupId)) return;
 
     leaveGroupView(getT('toast.removedFromGroup'));
@@ -2885,7 +2973,7 @@ const DEFAULT_RANGE = { allDay: true, start: '09:00', end: '18:00' };
 
 function loadBrushRange() {
     try {
-        const saved = JSON.parse(localStorage.getItem('askdate_brush_range') || 'null');
+        const saved = JSON.parse(appStorage.getItem('askdate_brush_range') || 'null');
         if (saved && typeof saved.start === 'string' && typeof saved.end === 'string') {
             return { allDay: saved.allDay !== false, start: saved.start, end: saved.end };
         }
@@ -2952,7 +3040,7 @@ function writeRangeForm(scope) {
 
 function onRangeAllDayChange(scope) {
     RANGES[scope].allDay = el(`${scope}AllDay`).checked;
-    if (scope === 'brush') localStorage.setItem('askdate_brush_range', JSON.stringify(RANGES.brush));
+    if (scope === 'brush') appStorage.setItem('askdate_brush_range', JSON.stringify(RANGES.brush));
     writeRangeForm(scope);
     if (!RANGES[scope].allDay) el(`${scope}StartHour`).focus();
 }
@@ -2963,7 +3051,7 @@ function onRangeTimeChange(scope) {
     if (midnight) el(scope + 'EndMinute').value = '00';
     RANGES[scope].start = readTime(`${scope}Start`) || DEFAULT_RANGE.start;
     RANGES[scope].end = readTime(`${scope}End`) || DEFAULT_RANGE.end;
-    if (scope === 'brush') localStorage.setItem('askdate_brush_range', JSON.stringify(RANGES.brush));
+    if (scope === 'brush') appStorage.setItem('askdate_brush_range', JSON.stringify(RANGES.brush));
 }
 
 // The range as filled in, or null after telling what is wrong with it
@@ -3872,7 +3960,7 @@ async function issueAgentKey() {
 // Browser notifications (opt-in)
 // ============================================================
 function notificationsEnabled() {
-    return localStorage.getItem('askdate_notify') === '1'
+    return appStorage.getItem('askdate_notify') === '1'
         && typeof Notification !== 'undefined'
         && Notification.permission === 'granted';
 }
@@ -3881,12 +3969,12 @@ async function toggleNotifications() {
     if (typeof Notification === 'undefined') return showToast(getT('notif.unsupported'), 'error');
 
     if (notificationsEnabled()) {
-        localStorage.setItem('askdate_notify', '0');
+        appStorage.setItem('askdate_notify', '0');
         showToast(getT('notif.disabled'));
     } else {
         const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
         if (permission === 'granted') {
-            localStorage.setItem('askdate_notify', '1');
+            appStorage.setItem('askdate_notify', '1');
             showToast(getT('notif.enabled'), 'success');
         } else {
             showToast(getT('notif.blocked'), 'error');
@@ -4193,8 +4281,8 @@ function changePassword() {
             const session = await response.json();
             window.token = session.token;
             window.refreshToken = session.refreshToken;
-            localStorage.setItem('askdate_token', session.token);
-            localStorage.setItem('askdate_refresh_token', session.refreshToken);
+            appStorage.setItem('askdate_token', session.token);
+            appStorage.setItem('askdate_refresh_token', session.refreshToken);
             SessionPanel.notify();
             const group = desiredRealtimeGroup;
             stopRealtime();

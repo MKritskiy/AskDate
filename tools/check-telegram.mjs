@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 
-const script = readFileSync(new URL('../Web/wwwroot/telegram.js', import.meta.url), 'utf8');
+const script = ['telegram.js', 'vk.js', 'mini-app.js']
+    .map(name => readFileSync(new URL('../Web/wwwroot/' + name, import.meta.url), 'utf8')).join('\n');
 const host = 'https://askdate.komolov.synology.me';
 const entry = 'https://t.me/AskDateAppBot?startapp';
 const code = '0123456789abcdef0123456789abcdef';
@@ -26,7 +27,7 @@ function load(search = '', hash = '', origin = host) {
         return elements.get(id);
     }
     const env = {
-        el, URL, URLSearchParams, location: { origin, search, hash },
+        el, URL, URLSearchParams, location: { origin, search, hash }, fetch: async () => ({ ok: false }),
         document: {
             documentElement: el('root'), querySelector: () => el('viewport'),
             createElement: () => ({}), head: { appendChild: s => scripts.push(s) }

@@ -2,6 +2,7 @@
 //   node smoke-test.mjs
 // Creates its own test accounts and groups; existing data is left untouched.
 import { execFileSync } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 
 const origin = process.env.ASKDATE_URL || 'http://localhost:80';
 const BASE = origin + '/api';
@@ -177,7 +178,45 @@ async function testSearch(owner, member, groupId, noteId) {
     check('renamed occurrence searchable separately', (await find(member, 'series-test')).json.events.items.length === 2);
 }
 
+// Optional fixture credentials belong only to the local test instance.
+async function testVkLaunch() {
+    const config = await api('/User/vk/config');
+    check('VK public configuration contains no credentials', config.status === 200 &&
+        Object.keys(config.json).every(key => key === 'appId'));
+    const send = launchParams => api('/User/vk/launch', { method: 'POST', body: { launchParams } });
+    const missing = await send('vk_app_id=1');
+    check('missing VK signature cannot open a session', [401, 503].includes(missing.status));
+    const secret = process.env.ASKDATE_TEST_VK_SECRET;
+    if (!secret) return;
+    const now = Math.floor(Date.now() / 1000);
+    const sign = changes => {
+        const fields = { vk_user_id: 712, vk_ts: now, vk_platform: 'mobile_android',
+            vk_app_id: 87654321, vk_ref: 'friends, one', vk_access_token_settings: '', ...changes };
+        const canonical = Object.keys(fields).sort().map(key => key + '=' + encodeURIComponent(fields[key])).join('&');
+        const signature = createHmac('sha256', secret).update(canonical).digest('base64url');
+        return 'vk=1&' + new URLSearchParams({ ...fields, sign: signature });
+    };
+    const params = sign({});
+    const launch = await send(params);
+    check('signed VK launch returns an isolated storage namespace, never an AskDate login',
+        launch.status === 200 && /^[\w-]{43}$/.test(launch.json?.account) && launch.json.appId === '87654321' &&
+        Object.keys(launch.json).length === 2);
+    check('VK storage is stable per account and isolated after switching',
+        launch.json?.account === (await send(sign({ vk_ts: now - 60 }))).json?.account &&
+        launch.json?.account !== (await send(sign({ vk_user_id: 713 }))).json?.account);
+    for (const [name, invalid] of [
+        ['changed identity', params.replace('vk_user_id=712', 'vk_user_id=713')],
+        ['duplicate identity', params + '&vk_user_id=712'],
+        ['duplicate signature', params + '&sign=invalid'],
+        ['wrong app', sign({ vk_app_id: 234 })],
+        ['expired launch', sign({ vk_ts: now - 700 })],
+        ['future timestamp', sign({ vk_ts: now + 180 })],
+        ['no VK identity', sign({ vk_user_id: 0 })]
+    ]) check('VK rejects ' + name, (await send(invalid)).status === 401);
+}
+
 async function run() {
+    await testVkLaunch();
     // 1. Admin account. On a fresh database the first user is promoted automatically;
     //    on an existing one the test grants the role the same way ADMIN_EMAIL would.
     let admin = await registerAndLogin(adminEmail);

@@ -1581,13 +1581,21 @@ body:has(#searchDialog[open]) { overflow: hidden; }
 #sessionHistory { margin-top: 10px; }
 #sessionHistory summary { font-size: 13px; color: var(--text-secondary); }
 #openTelegram, #shareTelegram { color: #75baf6; }
-.navbar:has(#navMenu:not(.hidden)) #openTelegram { display: none; }
+#openVk, #shareVk { color: #72acff; }
+.navbar:has(#navMenu:not(.hidden)) :is(#openTelegram, #openVk) { display: none; }
+#groupInviteLink { min-width: 0; }
+#vkLaunchStatus, .vk-app:not(.vk-ready) #authView > :not(#vkLaunchStatus) { display: none; }
+.vk-app:not(.vk-ready) #vkLaunchStatus { display: block; }
+#vkStatus { color: var(--text-secondary); line-height: 1.5; }
+#vkLoginHint { margin: -4px 0 16px; }
+html:not(.vk-app) #vkLoginHint { display: none; }
+#vkRetry { margin-top: 16px; }
 
-/* The system edges and Telegram's controls each reserve part of the WebView. */
+/* Keep content clear of system edges and the active host's controls. */
 .mini-app {
-  --edge-top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
-  --edge-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
-  --edge-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px),
+  --edge-top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--vk-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --edge-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px), var(--vk-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --edge-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px), var(--vk-left, 0px), var(--vk-right, 0px),
     calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px)),
     calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px)));
   --view-height: min(100dvh, var(--tg-viewport-stable-height, 100dvh));

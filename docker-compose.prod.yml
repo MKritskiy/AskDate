@@ -35,6 +35,9 @@ services:
       - Jwt__Audience=${JWT_AUDIENCE:-AskDateAudience}
       - Internal__ApiKey=${INTERNAL_API_KEY:-dev-internal-key-change-me}
       - Admin__Email=${ADMIN_EMAIL:-}
+      - Vk__AppId=${VK_APP_ID:-}
+      - Vk__Secret=${VK_APP_SECRET:-}
+      - Vk__Public=${VK_PUBLIC:-false}
     depends_on:
       - users.db
     ports:
