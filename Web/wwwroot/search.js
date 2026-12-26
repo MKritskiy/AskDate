@@ -14,7 +14,8 @@ function commandScore(command, query) {
     const names = [translations.ru[command.key], translations.en[command.key]].map(searchText);
     const aliases = searchText(command.aliases);
     const text = [...names, aliases].join(' ');
-    if (names.includes(query)) return 6;
+    // Short aliases such as «вк» should win over an unrelated prefix such as «Включить».
+    if (names.includes(query) || (query.length === 2 && aliases.split(' ').includes(query))) return 6;
     if (names.some(name => name.startsWith(query))) return 5;
     if (text.split(' ').includes(query)) return 4;
     if (names.some(name => name.includes(query))) return 3;
@@ -92,7 +93,8 @@ function searchCommands(query, group) {
             switchTab('upcoming');
         }, name);
         add('agent.title', 'plug', agentAliases, openAgentModal, name);
-        add('group.invite', 'personPlus', 'добавить участника ссылка код qr invite link telegram телеграм', showInviteQr, name);
+        const service = window.MiniApp?.client === 'vk' ? 'vk вк вконтакте' : 'telegram телеграм';
+        add('group.invite', 'personPlus', 'добавить участника ссылка код qr invite link ' + service, showInviteQr, name);
         add('group.settings', 'settings', 'участники группа переименовать удалить покинуть выйти отметки members leave rename remove', openGroupSettings, name);
         add('nav.calendar', 'calendar', 'расписание месяц просмотр view month', () => searchCalendar(), name);
         add('cal.today', 'calendar', 'день дата day date', () => searchOpenDay(todayStr()), name);
@@ -114,6 +116,8 @@ function searchCommands(query, group) {
     add('sessions.title', 'devices', 'сессии сессия сеансы выход устройства активные sessions devices sign out', () => openProfileModal(true));
     if (window.MiniApp?.url && !MiniApp.embedded)
         add('telegram.open', 'telegram', 'telegram телеграм тг mini app мини приложение', MiniApp.open);
+    if (window.MiniApp?.vk?.url && !MiniApp.embedded)
+        add('vk.open', 'vk', 'vk вк вконтакте vkontakte mini app мини приложение', MiniApp.vk.open);
     add('modal.profPassTitle', 'key', 'сменить изменить пароль безопасность change password security', async () => {
         await openProfileModal();
         if (el('profileModal').classList.contains('hidden')) return;

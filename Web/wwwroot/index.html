@@ -6,7 +6,10 @@
     <title>AskDate</title>
     <meta name="theme-color" content="#10161f">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <script src="telegram.js"></script>
+    <script src="vk.js"></script>
+    <script src="mini-app.js"></script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="style.css">
     <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
@@ -20,6 +23,7 @@
     <div class="flex-row">
         <button type="button" class="btn btn-small btn-quiet" id="langSwitchBtn" onclick="toggleLanguage()">EN</button>
         <a id="openTelegram" class="hidden" target="_blank" rel="noopener noreferrer" data-icon="telegram" data-aria-i18n="telegram.open"></a>
+        <a id="openVk" class="hidden" target="_blank" rel="noopener noreferrer" data-icon="vk" data-aria-i18n="vk.open"></a>
         <div id="navMenu" class="hidden flex-row">
             <button type="button" id="searchBtn" data-icon="search" data-aria-i18n="search.open" aria-keyshortcuts="Control+k Meta+k /" aria-haspopup="dialog" aria-controls="searchDialog"></button>
             <button type="button" id="notifyToggleBtn" onclick="toggleNotifications()" data-icon="bell" data-aria-i18n="nav.notifications"></button>
@@ -33,6 +37,8 @@
                     <span id="accountEmail" class="text-small"></span>
                     <button data-i18n="nav.profile" onclick="openProfileModal()"></button>
                     <button id="telegramMenu" class="hidden" data-i18n="telegram.open"></button>
+                    <button id="vkMenu" class="hidden" data-i18n="vk.open"></button>
+                    <button id="vkFavorite" class="hidden" data-i18n="vk.favorite"></button>
                     <button id="addToHome" class="hidden" data-i18n="telegram.home"></button>
                     <button id="adminMenuLink" class="hidden" data-i18n="nav.admin" onclick="openAdminModal()"></button>
                     <button data-i18n="nav.logout" onclick="logoutUser()"></button>
@@ -44,10 +50,16 @@
 
 <main class="container">
     <div id="authView" class="auth-container">
+        <section id="vkLaunchStatus" class="auth-card" aria-live="polite">
+            <h2>AskDate</h2>
+            <p id="vkStatus" data-i18n="vk.loading"></p>
+            <button type="button" class="btn w-full hidden" id="vkRetry" onclick="location.reload()" data-i18n="vk.retry"></button>
+        </section>
         <div class="auth-card">
             <p id="inviteNotice" class="invite-notice hidden" data-i18n="auth.invite"></p>
             <form id="loginView" onsubmit="loginUser(); return false">
                 <h2 data-i18n="login.title"></h2>
+                <p id="vkLoginHint" class="form-hint" data-i18n="vk.login"></p>
                 <label class="field-label" for="loginEmail" data-i18n="login.email"></label>
                 <input id="loginEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
                 <div class="login-password-label">
@@ -492,6 +504,7 @@
         <input id="groupInviteLink" readonly data-aria-i18n="modal.joinLink" onclick="this.select()">
         <button type="button" data-icon="copy" data-aria-i18n="group.copyLink" onclick="copyInviteLink()"></button>
         <a id="shareTelegram" class="hidden" target="_blank" rel="noopener noreferrer" data-icon="telegram" data-aria-i18n="telegram.invite"></a>
+        <button type="button" id="shareVk" class="hidden" data-icon="vk" data-aria-i18n="vk.copy"></button>
     </div>
     <h4 data-i18n="group.qr" id="qrLabel"></h4>
     <div id="qrContainer"></div>
@@ -582,7 +595,7 @@
         <span id="searchSymbol" aria-hidden="true"></span>
         <input id="searchInput" type="text" role="combobox" aria-expanded="true" aria-controls="searchResults"
                aria-autocomplete="list" data-aria-i18n="search.title" data-i18n-placeholder="search.placeholder"
-               autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" enterkeyhint="go" autofocus>
+               autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" enterkeyhint="go">
         <button id="searchClose" type="button" data-icon="close" data-aria-i18n="common.close"></button>
     </div>
     <div class="search-filters" role="group" data-aria-i18n="search.filter">

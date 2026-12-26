@@ -10,6 +10,7 @@ internal static class SessionDeviceInfo
         var ua = request.Headers.UserAgent.ToString();
         bool Has(string value) => ua.Contains(value, StringComparison.OrdinalIgnoreCase);
         var client = request.Headers["X-AskDate-Client"] == "telegram" ? "Telegram"
+            : request.Headers["X-AskDate-Client"] == "vk" ? "VK"
             : Has("Edg") ? "Edge" : Has("OPR/") ? "Opera" : Has("YaBrowser/") ? "Yandex Browser"
             : Has("Firefox/") || Has("FxiOS/") ? "Firefox" : Has("Chrome/") || Has("CriOS/") ? "Chrome"
             : Has("Safari/") ? "Safari" : "";
